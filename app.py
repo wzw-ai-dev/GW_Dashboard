@@ -7115,7 +7115,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 SIM_DIRS = {
     "warhead-effects": os.path.join(_HERE, "blast_tool"),   # Warhead Effects Simulator
     "rocket-plume": os.path.join(_HERE, "plume_tool"),      # Rocket Plume Thermal Analyst v29
-    "drone-power": os.path.join(_HERE, "drone_tool"),       # Drone Power Sizer
+    "drone-mission": os.path.join(_HERE, "drone_sim"),      # Drone Mission Simulator
 }
 
 SIMULATORS = [  # "href": None marks a placeholder
@@ -7125,9 +7125,9 @@ SIMULATORS = [  # "href": None marks a placeholder
     {"name": "Rocket Plume Thermal Analyst", "tag": "Live", "href": "/simulators/rocket-plume/", "icon": "plume",
      "desc": "Estimate how hot a flame deflector and the surrounding structure get when a rocket fires, with "
              "S-point temperatures, a perspective setup view and a full report."},
-    {"name": "Drone Power Sizer", "tag": "Live", "href": "/simulators/drone-power/", "icon": "drone",
-     "desc": "Pick props, motors and battery for a multirotor and see weight, hover time, thrust margin and "
-             "throttle, with health checks, what-to-change tips and side-by-side design comparison."},
+    {"name": "Drone Mission Simulator", "tag": "Live", "href": "/simulators/drone-mission/", "icon": "drone",
+     "desc": "Choose a quadcopter or a VTOL plane: set it up, fly it by hand, or plan a mission on the laptop and "
+             "watch it in 3D, with a step-by-step guide."},
     {"name": "Simulator 4", "tag": "Coming soon", "href": None, "icon": "gear",
      "desc": "Placeholder for a future simulator."},
 ]

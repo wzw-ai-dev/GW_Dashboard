@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drone Mission Simulator · GW Simulators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<script>
+// The drone is picked on the first screen and kept in the address: ?drone=quad or ?drone=vtol
+const kind = new URLSearchParams(location.search).get('drone'); if (kind === 'quad' || kind === 'vtol') document.body.dataset.kind = kind;
+</script>
+<header class="top">
+  <a class="back pickonly" href="/wargaming" aria-label="Back to Wargaming">&larr; <span>Wargaming</span></a>
+  <a class="back simonly" href="./" aria-label="Choose another drone">&larr; <span>Choose drone</span></a>
+  <h1><span class="pickonly">Drone Mission Simulator</span><span class="qd">Quadcopter Simulator</span><span class="vt">VTOL Plane Simulator</span></h1>
+  <button class="b ghost simonly" id="allBtn" type="button" data-help="all" aria-pressed="false">All controls</button>
+  <button class="b ghost simonly" id="reset" type="button" data-help="reset">Reset flight</button>
+</header>
+
+<section class="choose" aria-labelledby="chT">
+  <h2 id="chT">Which drone do you want to fly?</h2>
+  <p>Each one has its own setup, a flight by hand and a planned mission.</p>
+  <div class="picks">
+    <a class="pick" href="?drone=quad">
+      <svg viewBox="0 0 240 150" aria-hidden="true"><path class="ar" d="M78 37l84 76M162 37l-84 76"/><circle cx="78" cy="37" r="27" class="ro"/><circle cx="78" cy="37" r="4" class="hb"/><circle cx="162" cy="37" r="27" class="ro"/><circle cx="162" cy="37" r="4" class="hb"/><circle cx="78" cy="113" r="27" class="ro"/><circle cx="78" cy="113" r="4" class="hb"/><circle cx="162" cy="113" r="27" class="ro"/><circle cx="162" cy="113" r="4" class="hb"/><rect class="bd" x="100" y="51" width="40" height="48" rx="9"/><path class="ns" d="M120 58l8 12h-16z"/></svg>
+      <h3>Quadcopter</h3>
+      <p>Four propellers and no wings. It hovers, stops and turns on the spot. Start here if you are new.</p>
+      <span class="b big">Choose Quadcopter</span>
+    </a>
+    <a class="pick" href="?drone=vtol">
+      <svg viewBox="0 0 240 150" aria-hidden="true"><path class="ar" d="M84 32v92M156 32v92"/><path class="bd" d="M112 52L16 62v16l96 8zM128 52l96 10v16l-96 8z"/><path class="bd" d="M80 122h80v12H80z"/><path class="bd" d="M120 12q12 14 12 40l-4 52h-16l-4-52q0-26 12-40z"/><path class="ns" d="M120 22l7 14h-14z"/><circle cx="84" cy="34" r="19" class="ro"/><circle cx="84" cy="34" r="4" class="hb"/><circle cx="156" cy="34" r="19" class="ro"/><circle cx="156" cy="34" r="4" class="hb"/><circle cx="84" cy="104" r="19" class="ro"/><circle cx="84" cy="104" r="4" class="hb"/><circle cx="156" cy="104" r="19" class="ro"/><circle cx="156" cy="104" r="4" class="hb"/><path class="pu" d="M104 108h32"/></svg>
+      <h3>VTOL plane</h3>
+      <p>Takes off straight up like a quadcopter, then flies forward on its wing like a plane. It goes further, but it needs room to turn.</p>
+      <span class="b big">Choose VTOL plane</span>
+    </a>
+  </div>
+</section>
+
+<main class="simonly">
+<section class="coach" id="coach" aria-label="Lesson">
+  <div class="lh">
+    <div class="fl" role="group" aria-label="Choose a lesson"><button type="button" data-flight="setup" data-help="fl:setup">Setup</button><button type="button" data-flight="hand" data-help="fl:hand">Flight 1: by hand</button><button type="button" data-flight="auto" data-help="fl:auto">Flight 2: a mission</button></div>
+    <span class="cn" id="cn"></span>
+    <button type="button" class="ln" id="listBtn" aria-expanded="false" aria-controls="steps" data-help="steps">See all steps</button>
+  </div>
+  <div class="bar" id="dots" aria-hidden="true"></div>
+  <div class="cb">
+    <div class="num" id="num" aria-hidden="true"></div>
+    <div class="ct" aria-live="polite"><h2 id="ct"></h2><p id="cd"></p><div id="cx"></div><p class="see" id="cs"></p></div>
+    <div class="act"><button class="b big" id="go" type="button"></button><button class="b ghost" id="show" type="button" data-help="show">Show me where</button><span id="nextBox" data-help="next"><button class="b big" id="next" type="button" disabled>Next step</button></span></div>
+  </div>
+  <ol class="steps" id="steps" hidden></ol>
+</section>
+
+<div class="lay">
+  <div class="left">
+    <section class="world" id="world" aria-label="Practice field">
+      <div class="nogl" id="nogl" hidden>The 3D view could not start on this device. The planner and the drone still work: follow the flight on the map.</div>
+      <div class="views" role="group" aria-label="Camera">
+        <button type="button" data-view="desk" data-help="view:desk" class="on">Desk</button><button type="button" data-view="bench" data-help="view:bench">Close-up</button><button type="button" data-view="chase" data-help="view:chase">Follow</button><button type="button" data-view="top" data-help="view:top">Above</button><button type="button" data-view="cam" data-help="view:cam">Drone camera</button>
+      </div>
+      <div class="speed" data-help="speed" role="group" aria-label="Simulation speed">
+        <button type="button" data-speed="1" class="on">1&times;</button><button type="button" data-speed="2">2&times;</button><button type="button" data-speed="4">4&times;</button>
+      </div>
+      <button type="button" class="mini" id="mini" aria-label="Go back to the step instructions"></button>
+      <div class="truth" id="truth"></div>
+      <div class="key" id="key" data-help="key"><i class="kr">Remote</i><i class="kt">Laptop radio</i></div>
+    </section>
+    <section class="rcbox" id="rcBody" aria-label="Remote controller">
+      <div class="rctop">
+        <button type="button" id="rcPower" class="rcp" data-help="rc:power" aria-pressed="false">Power</button>
+        <div class="sw" role="group" aria-label="Flight mode switch"><button type="button" data-sw="0" data-help="mode:STABILIZE">1 Stabilize</button><button type="button" data-sw="1" data-help="mode:ALT_HOLD">2 Alt Hold</button><button type="button" data-sw="2" data-help="mode:LOITER">3 Loiter</button></div>
+        <button type="button" id="rcRtl" class="rcr" data-help="rc:rtl" aria-pressed="false">RTL</button>
+      </div>
+      <div class="sticks">
+        <div class="st1"><span id="capUp">climb</span><div class="gim" id="gimL" data-help="rc:left" role="slider" tabindex="0" aria-label="Left stick: throttle and turn. Keys W, S, A and D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b>&#8634;</b><b>&#8635;</b><i id="nubL"></i></div><span id="capDn">descend</span></div>
+        <div class="lcd" data-help="rc:lcd"><b id="lcd1"></b><span id="lcd2"></span><span id="lcd3"></span></div>
+        <div class="st1"><span id="capF">forward</span><div class="gim" id="gimR" data-help="rc:right" role="group" tabindex="0" aria-label="Right stick: move forward, back, left and right. Arrow keys"><b>&#8592;</b><b>&#8594;</b><i id="nubR"></i></div><span id="capB">back</span></div>
+      </div>
+      <p class="rch" id="rcHint" role="status"></p>
+    </section>
+    <section class="real" aria-label="Out in the field">
+      <h3>Out in the field</h3>
+      <div class="rr">
+        <span data-help="power"><button class="b" id="power" type="button">Plug in battery</button></span>
+        <span data-help="usb"><button class="b ghost" id="usb" type="button">Plug in USB cable</button></span>
+        <span data-help="props"><button class="b ghost" id="props" type="button">Take propellers off</button></span>
+        <span class="vt" data-help="cover"><button class="b ghost" id="cover" type="button">Take the tube cover off</button></span>
+        <button class="b ghost" id="cut" type="button" data-help="cut" aria-pressed="false">Block the laptop radio</button>
+        <span data-help="drain"><button class="b ghost" id="drain" type="button">Drain battery to 21%</button></span>
+        <label class="wind" data-help="wind">Wind <output id="windv">0 m/s</output><input id="wind" type="range" min="0" max="10" step="1" value="0"></label>
+      </div>
+      <p class="hint">Try blocking the radio, draining the battery or adding wind in the air, to see how the drone looks after itself. Switching the remote off in flight is another good test.</p>
+    </section>
+    <section class="links" data-help="links" aria-label="How the signals reach the motors">
+      <h3>How your commands reach the motors</h3>
+      <svg viewBox="0 0 620 176" role="img" aria-label="The remote talks to a receiver on the drone. The laptop talks to a telemetry radio on the drone. Both feed the flight controller, which drives the four motors.">
+        <rect x="232" y="4" width="384" height="168" rx="10" class="body"/><text class="s" x="604" y="166" style="text-anchor:end">on the drone</text>
+        <path id="wRc" class="w rc" d="M118 38H246"/><path id="wTel" class="w tel" d="M118 128H246"/>
+        <path id="wRx" class="w rc" d="M340 38H372V72H398"/><path id="wTf" class="w tel" d="M340 128H372V94H398"/><path id="wMot" class="w mot" d="M500 82H526"/>
+        <text class="s" x="176" y="28" id="qRc"></text><text class="s" x="176" y="56">one way</text><text class="s" x="176" y="118" id="qTel"></text><text class="s" x="176" y="146">both ways</text>
+        <g id="lkRemote" class="nd"><rect x="4" y="16" width="114" height="44" rx="6"/><text x="61.0" y="34">Remote</text><text class="s" x="61.0" y="50">your sticks</text></g><g id="lkLap" class="nd"><rect x="4" y="106" width="114" height="44" rx="6"/><text x="61.0" y="124">Laptop</text><text class="s" x="61.0" y="140">ground station</text></g><g id="lkRx" class="nd"><rect x="246" y="16" width="94" height="44" rx="6"/><text x="293.0" y="34">Receiver</text><text class="s" x="293.0" y="50">listens</text></g><g id="lkTel" class="nd"><rect x="246" y="106" width="94" height="44" rx="6"/><text x="293.0" y="124">Telemetry</text><text class="s" x="293.0" y="140">radio</text></g><g id="lkFc" class="nd"><rect x="398" y="61" width="102" height="44" rx="6"/><text x="449.0" y="79">Flight</text><text class="s" x="449.0" y="95">controller</text></g>
+        <g id="lkMot" class="nd"><rect x="526" y="46" width="82" height="66" rx="6"/><rect class="bar" id="mb0" x="536" y="92" width="11" height="0"/><rect class="bar" id="mb1" x="553" y="92" width="11" height="0"/><rect class="bar" id="mb2" x="570" y="92" width="11" height="0"/><rect class="bar" id="mb3" x="587" y="92" width="11" height="0"/><rect class="bar" id="mb4" x="591" y="92" width="11" height="0"/><text class="s" x="567" y="106">4 motors</text></g>
+      </svg>
+      <p class="hint">The two radios are separate. If one fails, the other still works.</p>
+    </section>
+  </div>
+
+  <section class="laptop" id="laptop" aria-label="Ground station on the laptop">
+    <div class="cap">Practice ground station, styled after Mission Planner</div>
+    <div class="menu">
+      <div class="mi" role="tablist" aria-label="Screens">
+        <button type="button" role="tab" id="tData" data-tab="data" data-help="tData"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 3h26v18H3z" fill="#4a7fd0"/><path d="M3 13l26-3v11H3z" fill="#8fae2a"/><path d="M8 12h6l2 3 2-3h6" fill="none" stroke="#fff" stroke-width="2"/></svg>DATA</button>
+        <button type="button" role="tab" id="tPlan" data-tab="plan" data-help="tPlan"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 20L12 7l8 9 8-12" fill="none" stroke="#f2d43a" stroke-width="2"/><g fill="#9ccc2c"><circle cx="4" cy="20" r="3"/><circle cx="12" cy="7" r="3"/><circle cx="20" cy="16" r="3"/><circle cx="28" cy="4" r="3"/></g></svg>PLAN</button>
+        <button type="button" role="tab" id="tSetup" data-tab="setup" data-help="tSetup"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="12" r="6" fill="none" stroke="#c9ccce" stroke-width="4"/><path d="M16 1v5M16 18v5M5 12h5M22 12h5M8 4l4 4M20 16l4 4M24 4l-4 4M12 16l-4 4" stroke="#c9ccce" stroke-width="3"/></svg>SETUP</button>
+        <button type="button" role="tab" id="tConfig" data-tab="config" data-help="tConfig"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 2v20M16 2v20M25 2v20" stroke="#c9ccce" stroke-width="2"/><g fill="#9ccc2c"><path d="M3 13h8v4H3zM12 5h8v4h-8zM21 11h8v4h-8z"/></g></svg>CONFIG</button>
+        <button type="button" role="tab" id="tSim" data-tab="sim" data-help="tSim"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 3h24v14H4zM12 21h8M16 17v4" fill="none" stroke="#c9ccce" stroke-width="2"/><path d="M10 7l12 6M22 7l-12 6" stroke="#9ccc2c" stroke-width="2"/></svg>SIMULATION</button>
+        <button type="button" id="help" data-help="help" aria-pressed="false"><svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="16" cy="12" r="10" fill="#4a7fd0"/><path d="M13 9.500a3 3 0 1 1 4 3q-1 .5-1 2M16 17v1.500" fill="none" stroke="#fff" stroke-width="2"/></svg>HELP</button>
+      </div>
+      <div class="conn">
+        <div class="pb">
+          <span data-help="port"><select id="port" aria-label="Port"><option value="radio">COM5 Telemetry radio</option><option value="usb">COM7 Drone by USB cable</option><option value="none">COM3 (nothing attached)</option></select></span>
+          <span data-help="baud"><select id="baud" aria-label="Baud rate"><option>57600</option><option>115200</option></select></span>
+        </div>
+        <button id="connect" type="button" data-help="connect"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 12h6M24 12h6M8 7h5v10H8zM19 7h5v10h-5zM13 9.500h4M13 14.500h4" fill="none" stroke="currentColor" stroke-width="2.200"/></svg><span id="connT">CONNECT</span></button>
+      </div>
+    </div>
+    <div class="lk" id="lk" role="status" data-help="lk"></div>
+
+    <div class="scr" id="scr">
+      <canvas id="hud" role="img" aria-label="Head-up display" data-help="hud:horizon"></canvas>
+
+      <div class="ctl" id="ctl">
+        <div class="st" role="tablist" aria-label="Flight data">
+          <button type="button" role="tab" data-sub="quick" data-help="tab:quick">Quick</button><button type="button" role="tab" data-sub="actions" id="sActions" data-help="tab:actions">Actions</button><button type="button" role="tab" data-sub="messages" data-help="tab:messages">Messages</button><button type="button" role="tab" data-sub="preflight" data-help="tab:preflight">PreFlight</button><button type="button" role="tab" data-sub="gauges" data-help="tab:gauges">Gauges</button><button type="button" role="tab" data-sub="status" data-help="tab:status">Status</button>
+        </div>
+        <div class="sp" id="p-quick"><dl class="quick" id="quick"></dl></div>
+        <div class="sp" id="p-actions" hidden>
+          <div class="ag">
+            <select id="doList" aria-label="Action" data-help="do:"><option>Mission_Start</option><option>Loiter_Unlim</option><option>Return_To_Launch</option><option>Preflight_Reboot</option></select><button type="button" id="doAct" data-help="doAct">Do Action</button>
+            <select id="wpList" aria-label="Mission command number" data-help="wpList"></select><button type="button" id="setWp" data-help="setWp">Set WP</button>
+            <select id="mode" aria-label="Flight mode" data-help="mode:"><option>STABILIZE</option><option>ALT_HOLD</option><option selected>LOITER</option><option>GUIDED</option><option>AUTO</option><option>RTL</option><option>LAND</option></select><button type="button" id="setMode" data-help="setMode">Set Mode</button>
+          </div>
+          <div class="a3">
+            <button type="button" data-mode="AUTO" data-help="auto">Auto</button><button type="button" data-mode="LOITER" data-help="loiter">Loiter</button><button type="button" data-mode="RTL" data-help="rtl">RTL</button>
+            <button type="button" id="arm" data-help="arm">Arm / Disarm</button><button type="button" id="restart" data-help="restart">Restart Mission</button><button type="button" id="resume" data-help="resume">Resume Mission</button>
+            <button type="button" id="clearTrack" data-help="clearTrack">Clear Track</button><button type="button" id="abort" data-help="abort">Abort Landing</button><button type="button" id="joystick" class="dim" data-help="joystick">Joystick</button>
+          </div>
+          <div class="ag">
+            <label class="nf" data-help="setSpeed"><input id="spd" type="number" min="1" max="12" value="8" aria-label="New speed in metres per second"> m/s</label><button type="button" id="setSpeed" data-help="setSpeed">Change Speed</button>
+            <label class="nf" data-help="setAlt"><input id="nalt" type="number" min="3" max="120" value="30" aria-label="New height in metres"> m</label><button type="button" id="setAlt" data-help="setAlt">Change Alt</button>
+          </div>
+        </div>
+        <div class="sp" id="p-messages" hidden><ol class="msgs" id="msgs" aria-live="polite" data-help="msgs"></ol></div>
+        <div class="sp" id="p-preflight" hidden><ul class="pf" id="pf"></ul></div>
+        <div class="sp" id="p-gauges" hidden><canvas id="gauges" role="img" aria-label="Gauges" data-help="gauges"></canvas></div>
+        <div class="sp" id="p-status" hidden><dl class="stat" id="stat"></dl></div>
+        <p class="last" id="last"></p>
+      </div>
+
+      <div class="mapcol">
+        <div class="map" id="mapbox" data-help="map">
+          <canvas id="map" aria-label="Map. In PLAN, click to add a waypoint. In DATA, click for fly-to options."></canvas>
+          <div class="info" id="info" data-help="info"></div>
+          <div class="mz"><button type="button" id="zin" aria-label="Zoom in" data-help="zin">+</button><button type="button" id="zout" aria-label="Zoom out" data-help="zout">&minus;</button><button type="button" id="zfit" aria-label="Show everything" data-help="zfit">&#9635;</button></div>
+          <form class="ctx" id="ctx" hidden>
+            <label data-help="ctxAlt">Height <input id="ctxAlt" type="number" min="3" max="120" step="1" value="30" required> m</label>
+            <button type="submit" id="ctxFly" data-help="ctxFly">Fly to here</button>
+            <button type="submit" id="ctxTo" data-help="ctxTo">TakeOff</button>
+            <button type="button" id="ctxX">Close</button>
+          </form>
+        </div>
+        <div class="mapft" id="mapft">
+          <span id="sats" data-help="sats"></span>
+          <span class="lg" data-help="legend"><i style="color:#ff5140">Heading</i><i style="color:#ffa42e">To current WP</i><i class="blk">GPS track</i><i style="color:#e08cff">Path flown</i></span>
+          <label data-help="autopan"><input type="checkbox" id="autopan"> Auto Pan</label>
+        </div>
+      </div>
+
+      <div class="side" id="side">
+        <p id="coords" data-help="coords"></p>
+        <select id="sample" aria-label="Auto WP: load a ready-made mission" data-help="autowp"><option value="">Auto WP…</option><option value="square">Square patrol</option><option value="survey">Field survey (grid)</option><option value="tower">Water tower circle</option></select>
+        <button type="button" id="loadFile" data-help="loadFile">Load File</button><button type="button" id="saveFile" data-help="saveFile">Save File</button>
+        <button type="button" id="read" data-help="read">Read</button><button type="button" id="write" data-help="write">Write</button>
+        <div class="home" data-help="home"><b>Home Location</b><span id="homeLL"></span></div>
+        <input type="file" id="file" accept=".waypoints,.txt" hidden>
+      </div>
+
+      <div class="grid" id="grid">
+        <div class="gt">
+          <label data-help="wpRad">WP Radius <input id="wpRad" type="number" min="1" max="15" value="2"></label>
+          <label data-help="defAlt">Default Alt <input id="defAlt" type="number" min="3" max="120" value="30"></label>
+          <label data-help="rtlAlt">RTL Alt <input id="rtlAlt" type="number" min="5" max="120" value="30"></label>
+          <span class="add"><button type="button" data-add="TAKEOFF" data-help="add:TAKEOFF">+ Takeoff</button><button type="button" data-add="DO_CHANGE_SPEED" data-help="add:DO_CHANGE_SPEED">+ Speed</button><button type="button" data-add="RETURN_TO_LAUNCH" data-help="add:RETURN_TO_LAUNCH">+ RTL</button><button type="button" data-add="LAND" data-help="add:LAND">+ Land</button><button type="button" id="clear" data-help="clear">Clear Mission</button></span>
+        </div>
+        <div class="prog" id="prog" hidden><i></i><span></span></div>
+        <p class="state" id="planState" data-help="planState"></p>
+        <div class="tw"><table><thead><tr><th data-help="col:n">#</th><th data-help="col:cmd">Command</th><th data-help="col:p" id="thP">Delay</th><th data-help="col:lat">Lat</th><th data-help="col:lon">Long</th><th data-help="col:alt">Alt</th><th data-help="col:frame">Frame</th><th data-help="col:edit">Edit</th><th data-help="col:grad">Grad %</th><th data-help="col:dist">Dist</th><th data-help="col:az">AZ</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <ul class="checks" id="checks" data-help="checks"></ul>
+      </div>
+
+      <div class="page" id="page" hidden></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<details class="about simonly">
+  <summary>What is real and what is simplified</summary>
+  <p>The layout, button names and order of steps follow Mission Planner and ArduPilot <span class="qd">Copter</span><span class="vt">Plane (QuadPlane)</span>, the free ground station and autopilot software. This is a practice tool made for this site. It is not the real program or connected to its makers, and it cannot connect to a real drone. The plan check, the RTL Alt box and the Add buttons are extras to help learners.</p>
+  <ul>
+    <li class="vt">The VTOL plane has a simple flight model: it banks to turn, needs 12 m/s before the wing carries it, and drifts in wind. It does not model stalls or the drag of stopped propellers. Its size, speeds and battery are typical of a small one, not a specific product. It is drawn about three times life size.</li>
+    <li class="vt">Some settings here are not the ArduPilot defaults, such as landing by itself after RTL. They are listed under CONFIG. A real VTOL plane also needs its hover and its wing flight tuned, its balance point checked, and the back motor tested.</li>
+    <li class="qd">The drone has a simple flight model: it leans to move, drifts in wind, and uses more battery when it works harder. Its size, weight and battery are typical of a small quadcopter, not a specific product. It is drawn about three times life size so you can see it.</li>
+    <li>The remote uses the common “Mode 2” stick layout and connects to the drone straight away. A real one must first be paired with its receiver. Its switch shows the mode names to help you; on a real remote you have to remember them.</li>
+    <li>The field and buildings are invented. The coordinates are only for practice.</li>
+    <li>Setup is shortened. A real build also needs the firmware loaded, the wiring checked, and the battery monitor and failsafes set. The simulator refuses some unsafe actions, such as a motor test with propellers on. The real program will not always stop you.</li>
+    <li>Real autopilots run many more checks before arming. For a real first flight you also need an experienced person beside you and permission to fly under your local rules.</li>
+  </ul>
+  <p class="vt">Read more in the ArduPilot documentation: <a href="https://ardupilot.org/plane/docs/quadplane-setup.html" target="_blank" rel="noopener">Building and setting up a QuadPlane</a>, <a href="https://ardupilot.org/plane/docs/quadplane-flight-modes.html" target="_blank" rel="noopener">Q flight modes</a>, <a href="https://ardupilot.org/plane/docs/quadplane-flying.html" target="_blank" rel="noopener">Flying a QuadPlane</a>, <a href="https://ardupilot.org/plane/docs/quadplane-transitions.html" target="_blank" rel="noopener">Transitions</a>, <a href="https://ardupilot.org/plane/docs/quadplane-auto-mode.html" target="_blank" rel="noopener">VTOL missions</a>, <a href="https://ardupilot.org/plane/docs/quadplane_rtl.html" target="_blank" rel="noopener">Return to launch</a>, <a href="https://ardupilot.org/plane/docs/calibrating-an-airspeed-sensor.html" target="_blank" rel="noopener">Airspeed sensor</a>, <a href="https://ardupilot.org/plane/docs/fbwa-mode.html" target="_blank" rel="noopener">FBWA mode</a>.</p>
+  <p class="qd">Read more in the ArduPilot documentation: <a href="https://ardupilot.org/copter/docs/configuring-hardware.html" target="_blank" rel="noopener">First-time setup</a>, <a href="https://ardupilot.org/copter/docs/connect-escs-and-motors.html" target="_blank" rel="noopener">Motor order and direction</a>, <a href="https://ardupilot.org/copter/docs/arming_the_motors.html" target="_blank" rel="noopener">Arming</a>, <a href="https://ardupilot.org/copter/docs/common-planning-a-mission-with-waypoints-and-events.html" target="_blank" rel="noopener">Planning a mission</a>, <a href="https://ardupilot.org/copter/docs/auto-mode.html" target="_blank" rel="noopener">Auto mode</a>, <a href="https://ardupilot.org/copter/docs/rtl-mode.html" target="_blank" rel="noopener">Return to launch</a>, <a href="https://ardupilot.org/copter/docs/gcs-failsafe.html" target="_blank" rel="noopener">Lost-link failsafe</a>, <a href="https://ardupilot.org/copter/docs/failsafe-battery.html" target="_blank" rel="noopener">Battery failsafe</a>.</p>
+</details>
+<script type="module">if (document.body.dataset.kind) import('./app.js');</script>
+</body>
+</html>
