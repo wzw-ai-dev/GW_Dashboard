@@ -2,16 +2,19 @@
 
 A Flask app for engineers who follow public defence information.
 Everything is in `app.py`; Python packages are in `requirements.txt`.
-Live on Render: https://gw-dashboard-slvo.onrender.com
+Hosted on GitHub Pages as plain files (see **Deploy**). `app.py` still runs the same site locally with `py app.py`.
 
 ## Apps
 
 | Page | Route | What it does |
 |---|---|---|
-| Home | `/` | Dark "Welcome to GW University" page with the ASPC-GW crest and links to each app. |
+| Home | `/` | "Welcome to ATLAS" landing page: ASPC-GW crest and welcome, a 3D cutaway model of a generic cruise missile (EO seeker, guidance, warhead bay, fuel tank, wings, S-duct intake, turbojet, booster) that spins left/right only by drag or arrow keys, with labels on the cut-away side, and an **Enter ATLAS** button. Uses Three.js from jsDelivr (`LANDING` in app.py). |
+| Apps | `/apps` | Opened by **OPEN ATLAS**. Three module buttons: **GW University** (`/university`), **Wargaming** (`/wargaming`: Battle Lab and the simulators) and **Tools** (`/tools`: Top 10 News, Market Research, Standards Library). Each app's back link returns to its module page. |
 | Battle Lab | `/battle-lab` | Visual map of publicly reported systems by country and category. Categories are by type of weapon (anti-ship missiles sit under Cruise missiles). Each weapon shows how that country launches it (Land / Ship / Submarine / Air launch, from public sources; table `_LAUNCH` in app.py). You can place as many strike and defence launchers as you like: land launchers inside the operating country, ships and submarines anywhere at sea (air-launched weapons cannot be placed yet), and show their published range rings; tap a launcher (or its chip) to move or remove it. It does not simulate engagements or intercepts. |
 | Top 10 News | `/trends` | Four topic buttons (Hypersonic, Air & Missile Defence, Ballistic Missiles, Drones & Loitering Munitions). Each shows 10 stories as cards, each with a 3-line summary taken from the article: the 6am update's stories first, topped up with the newest stories from earlier days (up to 20 days old) when there are fewer than 10. Updates once a day at 6am only. |
 | Market Research | `/research` | Finds systems of a type whose published specifications are closest to the range, speed and warhead you enter, using Wikipedia infoboxes. Also shows a "Market landscape": one chart of range and one of speed, each with every system that publishes that figure, and **Export** downloads the matches on screen as Excel (.xlsx) or, for Google Sheets, CSV (one column per system, a photo row, 12 specification rows, "Information Not Found" where the source doesn't state it). |
+| Wargaming | `/wargaming` (old `/simulators` redirects here) | Battle Lab first, then the simulators. Hub of simulations in the same look as the home page. Each simulator is a folder of static files next to app.py, served at `/simulators/<slug>/` (folders listed in `SIM_DIRS`, cards in `SIMULATORS` in app.py). Live: **Warhead Effects Simulator** (`blast_tool/`, at `/simulators/warhead-effects/`, see `blast_tool/README.md`) and **Rocket Plume Thermal Analyst v29** (`plume_tool/`, at `/simulators/rocket-plume/`, see `plume_tool/README.md`) and **Drone Power Sizer** (`drone_tool/`, at `/simulators/drone-power/`: multirotor motor, prop and battery sizing with hover time, thrust-to-weight, health checks, charts and a design comparison table). The fourth card is a placeholder. |
+| GW University | `/university` | Pick a class to attend. Classes are listed in `CLASSES` in app.py. A class with real content is a folder of static pages under `courses/` (listed in `COURSE_DIRS`), served at `/university/<slug>/`; the others show a placeholder page. **Hypersonics** (`courses/hypersonics/`) is open: a minimalist page of floating topic bubbles (listed in `TOPICS` in `course.js`). Five are open (What is hypersonic?, How fast is Mach 5?, Shock waves, How hot does it get?, A short history of going fast); each is one short page with an interactive simulation, a graphic, three key points and a video or video link. The other bubbles are dashed "coming soon" placeholders; to open one, add its page and set its `file` in `TOPICS`. |
 | Standards Library | `/standards` | Free, publicly released DoD and NASA standards, each with a link to the official copy. First cut: **Ask this standard** (a keyword search inside the document that shows the best-matching passages word for word with their PDF page) is on for MIL-STD-461 (EMI/EMC) and MIL-STD-464 (E3, including HERO); the list is `STD_ASK` in app.py. Munition & fuze safety standards are listed as reference only (no overview, no search). |
 
 ## Ground rules
@@ -23,26 +26,31 @@ Live on Render: https://gw-dashboard-slvo.onrender.com
 - Free services only: NewsData.io free plan, GDELT and Wikipedia.
 - Make small changes. Test each page at phone width (390px) and desktop width, with no sideways scrolling and no console errors.
 - Upload changes to a feature branch, then merge into `main`.
-
-## Environment variables (Render → Environment)
-
-| Variable | Needed? | Purpose |
-|---|---|---|
-| `NEWSDATA_API_KEY` | Recommended | News search through NewsData.io (free plan). Without it, the app uses GDELT only. |
-| `GH_TOKEN` | Recommended | GitHub token with *Contents: read and write* on this repo. Saves the news history and the Market Research data to a `data` branch, so they survive Render restarts. |
-| `GH_REPO` | With `GH_TOKEN` | The repo, written as `owner/name`. |
-| `GH_BRANCH` | Optional | Storage branch. Default `data`. Never set it to `main`, because every save would trigger a redeploy. |
-| `GW_PASSWORD` / `GW_USER` | Optional | Turns on a site login. The default user name is `gw`. |
-| `CRON_KEY` | Optional | Secret for `/api/daily-update?key=…`, so an outside scheduler can wake the site at 6am. |
-| `GW_TZ`, `GW_UPDATE_HOUR` | Optional | Time zone and hour for the daily update. |
+- The site is public: never add anything that should stay private. Notes on standards are kept in each visitor's own browser.
+- `static_api.js` mirrors the search and matching rules in `app.py`. If you change one, change the other.
 
 ## Deploy
 
-1. On GitHub, create a branch from `main`, for example `update-2026-10-27`.
-2. On that branch, upload `app.py`, `requirements.txt`, `README.md` and the whole `standards_index` folder (drag the folder in) with **Add file → Upload files**, then commit. Do not upload `standards_pdfs`: the PDFs are only needed on your PC to build the search files.
-3. Open a pull request into `main` and merge it. Render redeploys on its own.
+GitHub Pages cannot run Python, so GitHub builds the site into plain files first:
 
-Render's start command is set in the Render dashboard. It is usually `gunicorn app:app`.
+- `build_site.py` imports `app.py` and writes every page, plus the news, market research and standards data.
+- `static_api.js` answers the pages' `/api/...` requests in the browser from those files.
+- `.github/workflows/pages.yml` runs the build after every change to `main`, and every day just after 6am Singapore time to fetch the news. GitHub can start the daily run late when it is busy.
+- News history and market research data are kept on the `data` branch.
+
+### First-time setup
+
+1. The repository must be **public** (GitHub's free plan needs this for Pages).
+2. **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+3. **Settings > Secrets and variables > Actions > New repository secret**: name `NEWSDATA_API_KEY`, value: your NewsData.io key. Without it the news comes from GDELT only.
+4. Upload to `main`: `app.py`, `build_site.py`, `static_api.js`, `requirements.txt`, `README.md`, and the folders `.github`, `assets`, `courses`, `blast_tool`, `plume_tool`, `drone_tool` and `standards_index`. Do not upload `standards_pdfs`, the zip or the backup file. The website takes at most 100 files at a time and `assets/voice` has more, so GitHub Desktop is easier.
+5. Watch the **Actions** tab. When "Publish dashboard" turns green, the address is shown under **Settings > Pages**.
+
+To update the site later, upload the changed files to `main`; it republishes itself. To refresh by hand: **Actions > Publish dashboard > Run workflow**.
+
+### Try the built site on a PC
+
+`py build_site.py --out <new empty folder>`, then `py -m http.server 8000 --directory <that folder>` and open http://localhost:8000.
 
 ## Standards search files
 

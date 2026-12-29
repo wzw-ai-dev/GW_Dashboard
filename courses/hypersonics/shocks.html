@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shock waves · Hypersonics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="course.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; Hypersonics</a>
+  <h1>Shock waves</h1>
+  <p class="lede">Speed up and the shock folds down onto the body.</p>
+
+  <section class="card">
+    <h2>Try it</h2>
+    <div class="ctrls">
+      <label>Mach number <output id="oM">5.0</output><input type="range" id="sM" min="1.1" max="25" step="0.1" value="5"></label>
+      <label>Wedge angle θ <output id="oT">10°</output><input type="range" id="sT" min="3" max="30" step="1" value="10"></label>
+    </div>
+    <canvas id="cv" width="900" height="320" aria-label="Wedge with its oblique shock"></canvas>
+    <div class="read">
+      <div><span>Shock angle β</span><b id="rB">—</b></div>
+      <div><span>Gap β − θ</span><b id="rG">—</b></div>
+      <div><span>Density jump across a strong shock</span><b id="rRho">—</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Same wedge, three speeds</h2>
+    <div class="figure"><svg id="gWedge" viewBox="0 0 760 230" role="img" aria-label="Shock angle on a 10 degree wedge at Mach 2, 5 and 10"></svg></div>
+  </section>
+
+  <section class="card">
+    <h2>In 30 seconds</h2>
+    <ul class="points">
+      <li data-n="1">Supersonic air can't "hear" the body coming, so it turns abruptly at a shock.</li>
+      <li data-n="2">Faster flow means a flatter shock and a thin, squashed, very hot layer of gas.</li>
+      <li data-n="3">Too steep a nose and the shock jumps off the body: a bow shock.</li>
+    </ul>
+    <p class="formula">Strong-shock density jump → (γ+1)/(γ−1) = 6 for air</p>
+  </section>
+
+  <section class="card">
+    <h2>Watch</h2>
+    <div class="watch">
+      <p>Real shock waves photographed around supersonic jets in flight (NASA AirBOS).</p>
+      <a class="btn" href="https://www.nasa.gov/centers-and-facilities/armstrong/nasa-captures-first-air-to-air-images-of-supersonic-shockwave-interaction-in-flight/" target="_blank" rel="noopener">NASA images ↗</a>
+      <a class="btn alt" href="https://www.youtube.com/results?search_query=NASA+schlieren+shock+waves" target="_blank" rel="noopener">Find videos ↗</a>
+    </div>
+  </section>
+
+  <nav class="more" id="more" aria-label="More topics"></nav>
+  <p class="foot">Simplified textbook model: exact oblique-shock relation for a perfect gas, γ = 1.4; detached shock drawn schematically.</p>
+</div>
+<script src="course.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const S = Course.svg, D = Math.PI / 180, $ = (id) => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d');
+  function update() {
+    const M = +$('sM').value, th = +$('sT').value * D, b = Course.weakBeta(th, M);
+    $('oM').textContent = M.toFixed(1); $('oT').textContent = $('sT').value + '°';
+    $('rB').textContent = b ? (b / D).toFixed(1) + '°' : 'detached';
+    $('rG').textContent = b ? ((b - th) / D).toFixed(1) + '°' : '—';
+    $('rRho').textContent = '× ' + ((2.4 * M * M) / (0.4 * M * M + 2)).toFixed(2);
+    const W = cv.width, H = cv.height, ox = 170, oy = 260, L = 680;
+    ctx.fillStyle = '#0b1014'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#78aaff'; ctx.lineWidth = 2;
+    for (let y = 40; y < 240; y += 50) { ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(120, y); ctx.lineTo(110, y - 5); ctx.moveTo(120, y); ctx.lineTo(110, y + 5); ctx.stroke(); }
+    ctx.fillStyle = '#78aaff'; ctx.font = '700 22px Jost, sans-serif'; ctx.fillText('Mach ' + M.toFixed(1), 20, 30);
+    const wx = ox + L, wy = oy - L * Math.tan(th);
+    if (b) {
+      const sy = oy - L * Math.tan(b), heat = Math.min(1, (M - 1) / 12);
+      ctx.fillStyle = `rgba(${210 + 45 * heat},${150 - 80 * heat},60,${0.25 + 0.5 * heat})`;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + L, Math.max(sy, 0)); ctx.lineTo(wx, wy); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#f06050'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + L, sy); ctx.stroke();
+      ctx.fillStyle = '#f06050'; ctx.font = '700 15px Jost, sans-serif'; ctx.fillText('shock', ox + L - 60, Math.max(20, sy - 10));
+    } else {
+      ctx.strokeStyle = '#f06050'; ctx.lineWidth = 3.5; ctx.beginPath();
+      for (let y = 10; y <= oy; y += 4) { const x = ox - 40 + Math.pow((oy - y) / 60, 2) * 18; y === 10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      ctx.stroke(); ctx.fillStyle = '#f06050'; ctx.font = '700 15px Jost, sans-serif'; ctx.fillText('detached bow shock', ox - 20, 60);
+    }
+    ctx.fillStyle = '#33424c'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(wx, wy); ctx.lineTo(wx, oy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#8e9c93'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox - 40, oy); ctx.lineTo(W - 10, oy); ctx.stroke();
+  }
+  ['sM', 'sT'].forEach((id) => $(id).addEventListener('input', update));
+  update();
+
+  (function () {
+    const svg = $('gWedge'), J = { 'font-family': 'Jost, sans-serif' };
+    S(svg, 'rect', { width: 760, height: 230, fill: '#f4efe3' });
+    [[2, '#fbe3c8'], [5, '#f6c08a'], [10, '#ec8f52']].forEach(([M, shade], i) => {
+      const ox = 30 + i * 245, oy = 150, L = 190, th = 10 * D, b = Course.weakBeta(th, M);
+      const wx = ox + L, wy = oy - L * Math.tan(th), sy = oy - L * Math.tan(b);
+      S(svg, 'polygon', { points: `${ox},${oy} ${wx},${sy} ${wx},${wy}`, fill: shade });
+      S(svg, 'polygon', { points: `${ox},${oy} ${wx},${wy} ${wx},${oy}`, fill: '#33424c' });
+      S(svg, 'line', { x1: ox, y1: oy, x2: wx, y2: sy, stroke: '#c0392b', 'stroke-width': 3 });
+      S(svg, 'line', { x1: ox - 20, y1: oy, x2: wx, y2: oy, stroke: '#33424c', 'stroke-width': 2 });
+      S(svg, 'text', Object.assign({ x: ox + 95, y: 200, 'font-size': 15, 'text-anchor': 'middle', 'font-weight': 700, fill: '#1f2328' }, J), 'Mach ' + M);
+      S(svg, 'text', Object.assign({ x: ox + 95, y: 218, 'font-size': 12, 'text-anchor': 'middle', fill: '#5a4a20' }, J), 'β ≈ ' + (b / D).toFixed(1) + '° on a 10° wedge');
+    });
+  })();
+  Course.more($('more'), 'shocks.html');
+})();
+</script>
+</body>
+</html>

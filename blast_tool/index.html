@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warhead Effects Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=23">
+</head>
+<body>
+  <header class="hud-top">
+    <div class="brand">
+      <div>
+        <a id="backToHub" class="backlink" href="/wargaming" hidden>&larr; Wargaming</a>
+        <p class="kicker">ASPC-GW · Simulators</p>
+        <h1 class="brand-name">Warhead Effects Simulator</h1>
+        <div class="brand-sub">Blast and fragmentation effects on a wall · screening models</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="sound" class="iconbtn" type="button" aria-label="Sound"></button>
+    </div>
+  </header>
+  <script>
+    // Only show the way back when this tool is opened from the GW Dashboard's Simulators page.
+    if (location.pathname.indexOf('/simulators/') === 0) document.getElementById('backToHub').hidden = false;
+  </script>
+
+  <main class="layout">
+    <aside class="panel" id="controls">
+      <div class="panel-title"><span>SET UP THE TEST</span><span class="hint" id="progress"></span></div>
+
+      <fieldset class="step" id="step1">
+        <legend><span class="step-n">1</span>Warhead type<span class="step-sum" id="sum1"></span></legend>
+        <div id="typeTiles" class="tiles two"></div>
+        <select id="whType" hidden></select>
+      </fieldset>
+
+      <fieldset class="step" id="step2">
+        <legend><span class="step-n">2</span>Payload<span class="step-sum" id="sum2"></span></legend>
+        <p class="locked-note">Choose a warhead type first.</p>
+        <label>Explosive fill
+          <select id="explosive"></select>
+        </label>
+        <label id="customTntRow" hidden>TNT equivalence factor
+          <input type="number" id="customTnt" value="1.0" min="0.1" max="3" step="0.01">
+        </label>
+        <fieldset class="sub" id="massField">
+          <label>Payload mass
+            <span class="inline">
+              <input type="number" id="mass" value="" min="0" step="any" placeholder="Enter mass">
+              <select id="massUnit"></select>
+            </span>
+          </label>
+          <p class="derived" id="massConv"></p>
+        </fieldset>
+        <fieldset class="sub" id="radiusField">
+          <div class="pair" data-id="radius" data-label="Warhead radius" data-unit="m" data-min="0.02" data-max="3" data-step="0.005" data-value="0.2" data-log="1"></div>
+          <p class="derived" id="whGeom"></p>
+        </fieldset>
+        <fieldset class="sub" id="fragField" hidden>
+          <div class="pair" data-id="caseT" data-label="Steel casing thickness" data-unit="mm" data-min="1" data-max="100" data-step="0.5" data-value="10" data-log="1"></div>
+          <label>Design fragment confidence level
+            <select id="cl">
+              <option value="0.5">50% (median fragment)</option>
+              <option value="0.9">90%</option>
+              <option value="0.95" selected>95% (UFC example)</option>
+              <option value="0.99">99%</option>
+            </select>
+          </label>
+          <p class="note">Mild-steel casing (the UFC fragment constants are for mild steel). The design fragment is the size that, at this confidence, is the largest released.</p>
+          <p class="derived" id="fragInfo"></p>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="step" id="step3">
+        <legend><span class="step-n">3</span>Target<span class="step-sum" id="sum3"></span></legend>
+        <p class="locked-note">Finish the payload first.</p>
+        <select id="targetType" hidden><option value="wall">Wall / plate</option></select>
+        <div class="field-label">Wall material</div>
+        <div id="matTiles" class="tiles two"></div>
+        <select id="material" hidden></select>
+        <select id="support" hidden></select>
+        <fieldset class="sub" id="thickField">
+          <div class="pair" data-id="thick" data-label="Thickness" data-unit="mm" data-min="2" data-max="2000" data-step="1" data-value="300" data-log="1"></div>
+          <p class="note">Wall panel: 3 m high × 4 m wide, supported top and bottom (fixed in this draft).</p>
+          <details>
+            <summary>Advanced: material properties and damage limits</summary>
+            <div id="matProps" class="grid2"></div>
+            <div id="limitProps" class="grid2"></div>
+          </details>
+        </fieldset>
+      </fieldset>
+
+      <fieldset class="step" id="step4">
+        <legend><span class="step-n">4</span>Placement<span class="step-sum" id="sum4"></span></legend>
+        <p class="locked-note">Choose the target first.</p>
+        <div class="pair" data-id="standoff" data-label="Distance, warhead to wall" data-unit="m" data-min="0" data-max="100" data-step="0.01" data-value="3" data-log="1"></div>
+        <div class="field-label">Orientation</div>
+        <div class="seg" data-for="orient"></div>
+        <select id="orient" hidden>
+          <option value="nose">Nose-on</option>
+          <option value="side">Side-on</option>
+        </select>
+        <div class="field-label">Burst</div>
+        <div class="seg" data-for="burst"></div>
+        <select id="burst" hidden>
+          <option value="air">Free air</option>
+          <option value="surface">On the ground</option>
+        </select>
+        <div class="pair" data-id="height" data-label="Burst height above ground" data-unit="m" data-min="0" data-max="10" data-step="0.05" data-value="1.5"></div>
+        <details>
+          <summary>Advanced: fireball heat output</summary>
+          <label>Fireball surface emissive power (kW/m²)
+            <input type="number" id="sep" value="308" min="20" max="600" step="1">
+          </label>
+          <p class="note">Default 308 kW/m² is the top of the published 180–308 kW/m² range for fireballs. Explosive fireballs are brief, so treat thermal results as indicative.</p>
+        </details>
+      </fieldset>
+
+      <button id="run" class="detonate" type="button" disabled><span id="runText">DETONATE</span></button>
+      <p id="stale" class="stale" hidden>Inputs changed. Detonate again to update the results.</p>
+    </aside>
+
+    <section class="viz">
+      <div class="card viewport">
+        <div class="hp">
+          <div class="hp-label"><span>WALL INTEGRITY</span><span id="hpText" class="mono">100%</span></div>
+          <div class="hp-track"><div id="hpFill" class="hp-fill"></div><div id="hpGhost" class="hp-ghost"></div></div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="scene" height="400"></canvas>
+          <div id="countdown" class="countdown" hidden></div>
+          <div id="flash" class="flash"></div>
+          <div id="banner" class="banner" hidden>
+            <div id="bannerTitle" class="banner-title"></div>
+            <div id="bannerSub" class="banner-sub"></div>
+          </div>
+        </div>
+        <div class="playbar">
+          <button id="play" type="button" class="btn">▶ Replay</button>
+          <input type="range" id="time" min="0" max="1000" value="0" aria-label="Time">
+          <span id="timeLabel" class="mono">T+0.00 ms</span>
+          <label class="check"><input type="checkbox" id="focusWall"> Zoom</label>
+          <button id="record" type="button" class="btn ghost">Save video</button>
+        </div>
+      </div>
+
+      <div class="card report" id="resultsCard">
+        <div class="report-head">AFTER-ACTION REPORT</div>
+        <div class="report-body">
+          <div id="verdict" class="verdict"><span class="muted">Results appear here after you detonate.</span></div>
+          <div id="meters" class="meters"></div>
+          <details class="full after-run" hidden>
+            <summary>Full readout</summary>
+            <div id="results" class="results"></div>
+          </details>
+          <ul id="warnings" class="warnings"></ul>
+        </div>
+      </div>
+
+      <div class="row2 after-run" hidden>
+        <div class="card">
+          <div class="card-title">PRESSURE MAP · WALL FACE</div>
+          <canvas id="face" height="280"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">PRESSURE–TIME AT THE WALL</div>
+          <div class="chartbox"><canvas id="chartP"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card after-run" hidden>
+        <div class="card-title">WALL MID-SPAN RESPONSE</div>
+        <div class="chartbox"><canvas id="chartX"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>TEST LOG</span><button id="clearLog" class="btn ghost small" type="button">Clear</button></div>
+        <div id="log" class="log"></div>
+      </div>
+
+      <p class="foot">Models: Kingery–Bulmash airblast (Swisdak SI fits, DDESB TP-20); ConWep-style oblique reflection; Biggs SDOF with UFC 3-340-02 section properties and Jones membrane action for metal plates; UFC 3-340-02 Eq. 4-178 to 4-181 spall and breach thresholds for concrete; plug-shear estimate for metals and masonry; fireball size from DDESB/MSIAC data, thermal flux by the HSE static fireball method with the DoD second-degree-burn criterion; primary fragments by UFC 3-340-02 (Gurney, Mott, velocity decay, concrete and steel penetration). Screening only. See README.md.</p>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- bump ?v= when a script changes so browsers don't run a cached copy -->
+  <script src="js/blast.js?v=11"></script>
+  <script src="js/warhead.js?v=21"></script>
+  <script src="js/materials.js?v=11"></script>
+  <script src="js/sdof.js?v=14"></script>
+  <script src="js/local.js?v=11"></script>
+  <script src="js/thermal.js?v=13"></script>
+  <script src="js/fragment.js?v=15"></script>
+  <script src="js/app.js?v=23"></script>
+</body>
+</html>

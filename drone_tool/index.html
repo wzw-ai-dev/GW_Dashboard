@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drone Power Sizer · GW Simulators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--bg:#0d1216;--panel:#151e25;--ink:#d9e2d6;--muted:#8e9c93;--line:rgb(203 189 146 / .18);--accent:#e3b34a;--sand:#cbbd92;--red:#f06050;--blue:#78aaff;--green:#8fc46a;--paper:#f4efe3;--display:'Jost',system-ui,sans-serif;--body:'Zilla Slab',Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--body);
+  background-image:linear-gradient(rgb(203 189 146 / .035) 1px,transparent 1px),linear-gradient(90deg,rgb(203 189 146 / .035) 1px,transparent 1px);background-size:48px 48px}
+.wrap{max-width:86rem;margin:0 auto;padding:22px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font:600 .9rem var(--display)}
+.back:hover{color:var(--accent)}
+.kicker{margin:16px 0 0;color:var(--accent);font:700 .78rem var(--display);letter-spacing:.18em;text-transform:uppercase}
+h1{margin:4px 0 6px;font:700 clamp(1.6rem,4vw,2.4rem)/1.1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.lede{margin:0 0 16px;color:var(--muted);max-width:56rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;align-items:center}
+.presets span{font:600 .8rem var(--display);color:var(--muted);margin-right:4px}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 .85rem var(--display);cursor:pointer}
+.pill:hover,.pill.on{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,23rem) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:rgb(21 30 37 / .94);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;min-width:0}
+.card h2,details summary{margin:0 0 12px;font:700 .78rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+details summary{cursor:pointer;margin:0}
+details[open] summary{margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:4px;font:600 .8rem var(--display);color:var(--muted);min-width:0}
+.f.wide{grid-column:1/-1}
+.f input,.f select{width:100%;background:#0b1014;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:500 .95rem var(--display);min-width:0}
+.f input:disabled{color:var(--muted);border-style:dashed}
+.f input:focus,.f select:focus{outline:none;border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;font:600 .8rem var(--display);color:var(--muted);grid-column:1/-1;cursor:pointer}
+.hint{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.msg{display:none;background:rgb(240 96 80 / .12);border:1px solid var(--red);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:16px;font:600 .9rem var(--display)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.tile span{display:block;font:600 .74rem var(--display);color:var(--muted);letter-spacing:.06em}
+.tile b{display:block;font:700 clamp(1.25rem,3vw,1.7rem)/1.2 var(--display);margin-top:4px}
+.tile small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.good b{color:var(--green)}.warn b{color:var(--accent)}.bad b{color:var(--red)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 11px;background:#0f161b;border-radius:10px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+li.good .dot{background:var(--green)}li.warn .dot{background:var(--accent)}li.bad .dot{background:var(--red)}li.info .dot{background:var(--blue)}
+.checks strong{font:600 .92rem var(--display);display:block}
+.checks em{font-style:normal;color:var(--muted);font-size:.86rem;display:block}
+.checks .v{font:700 .92rem var(--display);white-space:nowrap;text-align:right}
+li.good .v{color:var(--green)}li.warn .v{color:var(--accent)}li.bad .v{color:var(--red)}
+.tips{margin:0;padding-left:1.2em}.tips li{margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}}
+.figure{background:var(--paper);border-radius:10px;padding:6px}.figure svg{display:block;width:100%;height:auto}
+.cap{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:500 .88rem var(--display)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.row h2{margin:0}
+.btn{background:var(--accent);color:#1c1505;border:0;border-radius:999px;padding:8px 16px;font:700 .85rem var(--display);cursor:pointer}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font:700 1rem var(--display);padding:0 4px}
+.x:hover{color:var(--red)}
+.mini{display:none;position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:10px 16px;background:rgb(13 18 22 / .96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);font:700 .92rem var(--display);gap:6px 16px;flex-wrap:wrap}
+.mini span{white-space:nowrap}.mini i{font-style:normal;color:var(--muted);font-weight:600;margin-right:4px}
+@media (max-width:920px){.mini{display:flex}}
+.foot{color:var(--muted);font-size:.84rem;margin-top:22px;max-width:60rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/wargaming">&larr; Wargaming</a>
+  <p class="kicker">Simulator 3</p>
+  <h1>Drone Power Sizer</h1>
+  <p class="lede">Pick a frame, props, motors and battery. See the weight, hover time and thrust margin straight away, what's over its limit, and what to change.</p>
+
+  <div class="presets" id="presets"><span>Start from:</span></div>
+
+  <div class="mini" id="mini" aria-live="polite"></div>
+  <div class="grid">
+    <!-- inputs -->
+    <div>
+      <section class="card">
+        <h2>Airframe</h2>
+        <div class="fields">
+          <label class="f wide">Number of motors<select id="nMot"><option value="4">4 · quad</option><option value="6">6 · hex</option><option value="8">8 · octo</option></select></label>
+          <label class="f">Frame + electronics (g)<input id="mFrame" type="number" min="0" step="10"></label>
+          <label class="f">Payload (g)<input id="mPay" type="number" min="0" step="10"></label>
+        </div>
+        <p class="hint">Frame, flight controller, ESCs, wiring, GPS, camera, props. Everything except motors, battery and payload.</p>
+      </section>
+
+      <section class="card">
+        <h2>Propeller</h2>
+        <div class="fields">
+          <label class="f">Diameter (in)<input id="pD" type="number" min="1" step="0.1"></label>
+          <label class="f">Pitch (in)<input id="pP" type="number" min="0.5" step="0.1"></label>
+          <label class="f wide">Blades<select id="pB"><option value="2">2 blades</option><option value="3">3 blades</option><option value="4">4 blades</option></select></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Motor (each)</h2>
+        <div class="fields">
+          <label class="f">KV (rpm per volt)<input id="kv" type="number" min="50" step="10"></label>
+          <label class="f">Mass (g)<input id="mMot" type="number" min="0" step="1"></label>
+          <label class="f">Max current (A)<input id="iMax" type="number" min="1" step="1"></label>
+          <label class="f">Resistance Rm (Ω)<input id="rm" type="number" min="0" step="0.005"></label>
+          <label class="f">No-load current I₀ (A)<input id="i0" type="number" min="0" step="0.1"></label>
+        </div>
+        <p class="hint">KV, Rm, I₀ and max current are on the motor's datasheet.</p>
+      </section>
+
+      <section class="card">
+        <h2>Battery</h2>
+        <div class="fields">
+          <label class="f wide">Type<select id="bType"><option value="lipo">LiPo</option><option value="liion">Li-ion (18650 / 21700 cells)</option></select></label>
+          <label class="f">Cells in series (S)<input id="bS" type="number" min="1" max="14" step="1"></label>
+          <label class="f">Capacity (mAh)<input id="bC" type="number" min="100" step="100"></label>
+          <label class="f">C rating (continuous)<input id="bCr" type="number" min="1" step="1"></label>
+          <label class="f">Mass (g)<input id="bM" type="number" min="1" step="1"></label>
+          <label class="chk"><input type="checkbox" id="bAuto"> Estimate battery mass from its energy</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>Conditions &amp; advanced</summary>
+          <div class="fields">
+            <label class="f">Altitude (m)<input id="alt" type="number" min="0" max="6000" step="100" value="0"></label>
+            <label class="f">Air temperature (°C)<input id="tmp" type="number" min="-30" max="50" step="1" value="15"></label>
+            <label class="f">Frame blockage loss (%)<input id="loss" type="number" min="0" max="40" step="1" value="5"></label>
+            <label class="f">ESC efficiency (%)<input id="esc" type="number" min="50" max="100" step="1" value="95"></label>
+            <label class="f">Usable capacity (%)<input id="use" type="number" min="10" max="100" step="1" value="80"></label>
+            <label class="f">Cell resistance (mΩ, per cell)<input id="rc" type="number" min="0" step="1" value="5"></label>
+            <label class="f">Prop Ct (thrust coeff.)<input id="ct" type="number" min="0" step="0.001"></label>
+            <label class="f">Prop Cp (power coeff.)<input id="cp" type="number" min="0" step="0.001"></label>
+          </div>
+          <p class="hint">Leave Ct and Cp blank to estimate them from pitch ÷ diameter. Once you have thrust-stand or manufacturer data, enter the measured values here; that's the biggest accuracy gain.</p>
+        </details>
+      </section>
+    </div>
+
+    <!-- results -->
+    <div>
+      <div class="msg" id="msg" role="alert"></div>
+      <div class="tiles">
+        <div class="tile" id="tW"><span>All-up weight</span><b>—</b><small></small></div>
+        <div class="tile" id="tT"><span>Hover flight time</span><b>—</b><small></small></div>
+        <div class="tile" id="tR"><span>Thrust-to-weight</span><b>—</b><small></small></div>
+        <div class="tile" id="tH"><span>Hover throttle</span><b>—</b><small></small></div>
+      </div>
+
+      <section class="card">
+        <h2>Health check</h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+
+      <section class="card">
+        <h2>What to change</h2>
+        <ul class="tips" id="tips"></ul>
+      </section>
+
+      <div class="two">
+        <section class="card">
+          <h2>Bigger battery = longer flight?</h2>
+          <div class="figure"><svg id="gSweep" viewBox="0 0 560 280" role="img" aria-label="Hover time against battery capacity"></svg></div>
+          <p class="cap" id="sweepCap"></p>
+        </section>
+        <section class="card">
+          <h2>Thrust &amp; current vs throttle</h2>
+          <div class="figure"><svg id="gThr" viewBox="0 0 560 280" role="img" aria-label="Thrust and current per motor against throttle"></svg></div>
+          <p class="cap">Per motor. Dashed lines: the thrust needed to hover and the motor's current limit.</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Each motor</h2>
+        <div class="tablewrap"><table>
+          <thead><tr><th></th><th>RPM</th><th>Thrust</th><th>Current</th><th>Power in</th><th>Motor eff.</th><th>Prop tip</th></tr></thead>
+          <tbody id="perMotor"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <div class="row"><h2>Compare designs</h2><button class="btn" id="pin" type="button">+ Pin this design</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Design</th><th>Weight</th><th>Hover time</th><th>T/W</th><th>Hover thr.</th><th>Peak battery A</th><th></th></tr></thead>
+          <tbody id="cmp"></tbody>
+        </table></div>
+        <p class="hint" id="cmpHint">Pin a design, change something, pin again, and compare them side by side.</p>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">Simplified first-cut model, typically within about 10–20 % of measured hover figures. The propeller uses static thrust and power coefficients (Ct, Cp), estimated from published static test data trends (e.g. the UIUC Propeller Data Site) unless you enter your own. The motor uses the standard DC model (KV, Rm, I₀) as in Drela's QPROP. The battery has a fixed internal resistance, so its voltage sags under load. Not included: forward flight, wind, motor heating, coaxial rotors, prop flex. Check the result against a thrust stand before you buy in bulk.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), G = 9.81;
+  const CHEM = { lipo: { nom: 3.7, ocv: 3.8, wh: 150, use: 80, rc: 5 }, liion: { nom: 3.6, ocv: 3.65, wh: 220, use: 85, rc: 15 } };
+  // Generic example builds with typical datasheet-style values (not specific products).
+  const PRESETS = {
+    fpv5:   { name: '5" freestyle quad', nMot: 4, mFrame: 270, mPay: 0, pD: 5.1, pP: 4.3, pB: 3, kv: 1950, mMot: 33, iMax: 55, rm: 0.07, i0: 1.3, bType: 'lipo', bS: 6, bC: 1300, bCr: 100, bAuto: true, rc: 4 },
+    lr7:    { name: '7" long-range quad', nMot: 4, mFrame: 330, mPay: 0, pD: 7, pP: 4, pB: 2, kv: 1300, mMot: 48, iMax: 40, rm: 0.09, i0: 1.0, bType: 'liion', bS: 6, bC: 5000, bCr: 8, bAuto: true, rc: 15 },
+    photo10:{ name: '10" camera quad', nMot: 4, mFrame: 700, mPay: 200, pD: 10, pP: 4.5, pB: 2, kv: 880, mMot: 70, iMax: 25, rm: 0.1, i0: 0.5, bType: 'lipo', bS: 4, bC: 5000, bCr: 25, bAuto: true, rc: 4 },
+    hex15:  { name: '15" heavy-lift hex', nMot: 6, mFrame: 2200, mPay: 2000, pD: 15, pP: 5, pB: 2, kv: 400, mMot: 140, iMax: 30, rm: 0.1, i0: 0.6, bType: 'lipo', bS: 6, bC: 16000, bCr: 15, bAuto: true, rc: 1.5 },
+  };
+  const FIELDS = ['nMot', 'mFrame', 'mPay', 'pD', 'pP', 'pB', 'kv', 'mMot', 'iMax', 'rm', 'i0', 'bType', 'bS', 'bC', 'bCr', 'bM', 'alt', 'tmp', 'loss', 'esc', 'use', 'rc', 'ct', 'cp'];
+  let designName = 'Custom', customN = 0;
+  const pinned = [];
+
+  // ---------- physics ----------
+  const rho = (alt, tC) => 101325 * Math.pow(1 - 2.25577e-5 * alt, 5.25588) / (287.05 * (tC + 273.15));
+  function autoCoef(p) {
+    const pd = p.pP / p.pD, bt = { 2: 1, 3: 1.2, 4: 1.35 }[p.pB], bp = { 2: 1, 3: 1.25, 4: 1.5 }[p.pB];
+    return { ct: (0.06 + 0.10 * pd) * bt, cp: Math.max(0.012, 0.13 * pd - 0.016) * bp };
+  }
+  const battEst = (p, cap) => p.bS * CHEM[p.bType].nom * cap / CHEM[p.bType].wh;   // grams
+  function model(p, capOv) {
+    const ch = CHEM[p.bType], cap = capOv || p.bC;
+    const bM = p.bAuto ? battEst(p, cap) : p.bM * cap / p.bC;
+    const auto = autoCoef(p), ct = p.ct > 0 ? p.ct : auto.ct, cp = p.cp > 0 ? p.cp : auto.cp;
+    const r = rho(p.alt, p.tmp), D = p.pD * 0.0254, D4 = D ** 4, D5 = D ** 5, keep = 1 - p.loss / 100, eta = p.esc / 100;
+    const Kt = 60 / (2 * Math.PI * p.kv), E = p.bS * ch.ocv, R = p.bS * p.rc / 1000 * (p.bC / cap), N = p.nMot;   // bigger pack (more cells in parallel) → lower resistance
+    const m = p.mFrame + p.mPay + N * p.mMot + bM, W = m / 1000 * G;
+    const mot = (rpm) => {
+      const n = rpm / 60, T = ct * r * n * n * D4 * keep, Ps = cp * r * n ** 3 * D5;
+      const I = (n > 0 ? Ps / (2 * Math.PI * n) / Kt : 0) + p.i0, V = rpm / p.kv + I * p.rm;
+      return { rpm, T, Ps, I, V, Pe: V * I, eff: V * I > 0 ? Ps / (V * I) : 0 };
+    };
+    const rpmAt = (V) => { let lo = 0, hi = p.kv * V; for (let i = 0; i < 48; i++) { const mid = (lo + hi) / 2; if (mot(mid).V > V) hi = mid; else lo = mid; } return lo; };
+    const at = (u) => { // throttle fraction → operating point, with battery sag
+      let Vb = E, s = mot(0), Ib = 0;
+      for (let i = 0; i < 30; i++) { s = mot(rpmAt(u * Vb)); Ib = N * s.Pe / (Vb * eta); Vb = 0.5 * Vb + 0.5 * Math.max(0.5 * E, E - Ib * R); }
+      return { s, Vb, Ib };
+    };
+    // hover: thrust per motor = weight / N; battery: Vb·Ib = P, Vb = E − Ib·R
+    const h = mot(60 * Math.sqrt(W / N / (ct * r * D4 * keep)));
+    const Ph = N * h.Pe / eta, disc = E * E - 4 * R * Ph;
+    const hVb = disc >= 0 ? (E + Math.sqrt(disc)) / 2 : 0, hIb = hVb ? Ph / hVb : Infinity;
+    const canHover = hVb > 0 && h.V <= hVb;
+    const full = at(1), usable = cap / 1000 * p.use / 100, aSound = Math.sqrt(1.4 * 287.05 * (p.tmp + 273.15));
+    return {
+      cap, bM, m, W, h, hVb, hIb, canHover, full, at, E, ct, cp, auto,
+      thr: canHover ? h.V / hVb : null, tHover: canHover ? usable / hIb * 60 : null,
+      twr: N * full.s.T / W, cMax: cap / 1000 * p.bCr,
+      tipFull: Math.PI * D * full.s.rpm / 60 / aSound, tipHover: Math.PI * D * h.rpm / 60 / aSound,
+      gPerW: canHover ? m / (hVb * hIb) : null,
+    };
+  }
+
+  // ---------- helpers ----------
+  const svgEl = (parent, tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+  const kg = (g) => g >= 1000 ? (g / 1000).toFixed(2) + ' kg' : Math.round(g) + ' g';
+  const mins = (t) => t == null ? '—' : t.toFixed(1) + ' min';
+  const pct = (x) => Math.round(x * 100) + ' %';
+  const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v)), f = v / e; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e; };
+  const rate = (v, goodFn, warnFn) => goodFn(v) ? 'good' : warnFn(v) ? 'warn' : 'bad';
+  function tile(id, cls, big, small) { const t = $(id); t.className = 'tile ' + (cls || ''); t.querySelector('b').textContent = big; t.querySelector('small').textContent = small; }
+
+  function read() {
+    const p = {};
+    FIELDS.forEach((k) => { const el = $(k); p[k] = el.tagName === 'SELECT' && k === 'bType' ? el.value : parseFloat(el.value); });
+    p.bAuto = $('bAuto').checked;
+    return p;
+  }
+  function invalid(p) {
+    const pos = ['pD', 'pP', 'kv', 'iMax', 'bS', 'bC', 'bCr', 'esc', 'use'], nonneg = ['mFrame', 'mPay', 'mMot', 'rm', 'i0', 'alt', 'loss', 'rc'];
+    for (const k of pos) if (!(p[k] > 0)) return k;
+    for (const k of nonneg) if (!(p[k] >= 0)) return k;
+    if (!Number.isFinite(p.tmp)) return 'tmp';
+    if (!p.bAuto && !(p.bM > 0)) return 'bM';
+    return null;
+  }
+
+  // ---------- render ----------
+  let last = null;
+  function update() {
+    const p = read(), bad = invalid(p), msg = $('msg');
+    if (bad) { msg.style.display = 'block'; msg.textContent = 'Check the "' + ($(bad).closest('label').firstChild.textContent.trim()) + '" field: it needs a valid number.'; return; }
+    msg.style.display = 'none';
+    const r = model(p), N = p.nMot;
+    if (p.bAuto) $('bM').value = Math.round(r.bM);
+    $('ct').placeholder = 'auto ' + r.auto.ct.toFixed(3); $('cp').placeholder = 'auto ' + r.auto.cp.toFixed(3);
+    const battShare = r.bM / r.m, full = r.full, peakIb = full.Ib, motorI = full.s.I;
+
+    // tiles
+    tile('tW', '', kg(r.m), 'battery ' + kg(r.bM) + ' (' + pct(battShare) + ')');
+    if (!r.canHover) {
+      tile('tT', 'bad', "Can't hover", 'not enough thrust or voltage');
+      tile('tH', 'bad', '> 100 %', 'needs more power');
+    } else {
+      tile('tT', rate(r.tHover, (t) => t >= 10, (t) => t >= 5), mins(r.tHover), '≈ ' + mins(r.tHover / 1.3) + ' flying around');
+      tile('tH', rate(r.thr, (x) => x >= 0.2 && x <= 0.6, (x) => x > 0.12 && x <= 0.75), pct(r.thr), 'sweet spot 30–60 %');
+    }
+    const twrNote = r.twr < 1.5 ? 'too low to fly safely' : r.twr < 2 ? 'sluggish, slow flying only' : r.twr < 4 ? 'camera / cruising' : r.twr < 8 ? 'sporty' : 'racing';
+    tile('tR', rate(r.twr, (x) => x >= 2, (x) => x >= 1.5), r.twr.toFixed(1) + ' : 1', twrNote);
+
+    // checks
+    const checks = [];
+    checks.push([rate(r.twr, (x) => x >= 2, (x) => x >= 1.5), 'Thrust margin', 'At least 2 : 1 to stay controllable in wind; 3–5 : 1 for sport; 8 : 1+ for racing.', r.twr.toFixed(1) + ' : 1']);
+    checks.push(r.canHover ? [rate(r.thr, (x) => x >= 0.2 && x <= 0.6, (x) => x > 0.12 && x <= 0.75), 'Hover throttle', 'Around 30–60 % leaves room to climb and correct. Very low means overpowered.', pct(r.thr)] : ['bad', 'Hover throttle', 'It cannot hover with this setup.', '> 100 %']);
+    checks.push([rate(motorI / p.iMax, (x) => x <= 0.9, (x) => x <= 1.05), 'Motor current at full throttle', 'Compared with the motor\'s rated maximum of ' + p.iMax + ' A.', motorI.toFixed(1) + ' A']);
+    checks.push([rate(peakIb / r.cMax, (x) => x <= 0.8, (x) => x <= 1), 'Battery current at full throttle', 'Battery limit = capacity × C rating = ' + Math.round(r.cMax) + ' A.', Math.round(peakIb) + ' A']);
+    const sag = (r.E - full.Vb) / r.E;
+    checks.push([rate(sag, (x) => x <= 0.08, (x) => x <= 0.15), 'Voltage sag at full throttle', 'How far the pack voltage drops under full load.', r.E.toFixed(1) + ' → ' + full.Vb.toFixed(1) + ' V']);
+    checks.push([rate(r.tipFull, (x) => x <= 0.6, (x) => x <= 0.75), 'Prop tip speed (full throttle)', 'Above about Mach 0.6 props get loud and lose efficiency.', 'Mach ' + r.tipFull.toFixed(2)]);
+    if (r.canHover) {
+      checks.push([rate(r.h.eff, (x) => x >= 0.75, (x) => x >= 0.6), 'Motor efficiency at hover', 'How much electrical power reaches the prop. 75–85 % is good.', pct(r.h.eff)]);
+      checks.push(['info', 'Hover efficiency', 'Grams lifted per watt from the battery. Bigger, slower props score higher.', r.gPerW.toFixed(1) + ' g/W']);
+    }
+    checks.push([rate(battShare, (x) => x <= 0.45, (x) => x <= 0.55), 'Battery share of weight', 'Past about 45 % extra capacity barely adds flight time (see chart).', pct(battShare)]);
+    const ul = $('checks'); ul.replaceChildren();
+    checks.forEach(([cls, title, why, val]) => {
+      const li = document.createElement('li'); li.className = cls;
+      const d = document.createElement('span'); d.className = 'dot';
+      const t = document.createElement('div'), s = document.createElement('strong'), e = document.createElement('em');
+      s.textContent = title; e.textContent = why; t.append(s, e);
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = val;
+      li.append(d, t, v); ul.appendChild(li);
+    });
+
+    // tips
+    const tips = [];
+    if (!r.canHover || r.twr < 1.5) tips.push('Not enough thrust. Use a larger or higher-pitch prop, more cells or a higher-KV motor, or cut weight.');
+    else if (r.twr < 2) tips.push('Thrust margin is thin. A slightly bigger prop or one more cell gives you room to fight wind.');
+    if (r.canHover && r.thr > 0.6) tips.push('Hover throttle is high: little left for climbing. More thrust per motor (bigger prop / higher voltage) or less weight.');
+    if (r.canHover && r.thr < 0.2 && r.twr > 4) tips.push('Very low hover throttle: overpowered for cruising. Fine for racing; for longer flights try a lower-KV motor with a bigger prop.');
+    if (motorI > p.iMax) tips.push('Motors would draw ' + motorI.toFixed(0) + ' A at full throttle, above their ' + p.iMax + ' A rating. Use a lower KV, a smaller or lower-pitch prop, or a larger motor.');
+    if (peakIb > r.cMax) tips.push('The battery cannot deliver ' + Math.round(peakIb) + ' A. Use a higher C rating or a bigger pack, or limit throttle.');
+    if (sag > 0.15) tips.push('Heavy voltage sag: power fades as you push. Higher-C cells or a parallel pack (2P) help.');
+    if (r.tipFull > 0.75) tips.push('Prop tips go near Mach ' + r.tipFull.toFixed(2) + ' at full throttle: noisy and wasteful. Lower KV or fewer cells.');
+    if (r.canHover && r.h.eff < 0.6) tips.push('Motors run inefficiently at hover. Choose a motor with lower Rm, or a KV that puts hover nearer half throttle.');
+    if (battShare > 0.45) tips.push('The battery is ' + pct(battShare) + ' of the weight. Adding capacity now gives diminishing returns. Save weight elsewhere instead.');
+    if (!tips.length) tips.push('Balanced design. Next step: measure the motor and prop on a thrust stand and enter the measured Ct and Cp under "Conditions & advanced".');
+    const tl = $('tips'); tl.replaceChildren(); tips.forEach((t) => { const li = document.createElement('li'); li.textContent = t; tl.appendChild(li); });
+
+    // per motor table
+    const pm = $('perMotor'); pm.replaceChildren();
+    [['Hover', r.canHover ? r.h : null, r.tipHover], ['Full throttle', full.s, r.tipFull]].forEach(([lab, s, tip]) => {
+      const tr = document.createElement('tr');
+      const cells = s ? [lab, Math.round(s.rpm).toLocaleString(), Math.round(s.T / G * 1000) + ' g', s.I.toFixed(1) + ' A', Math.round(s.Pe) + ' W', pct(s.eff), 'M ' + tip.toFixed(2)] : [lab, '—', '—', '—', '—', '—', '—'];
+      cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      pm.appendChild(tr);
+    });
+
+    const mini = $('mini'); mini.replaceChildren();
+    [['Weight', kg(r.m)], ['Hover', r.canHover ? mins(r.tHover) : "can't hover"], ['T/W', r.twr.toFixed(1) + ' : 1'], ['Throttle', r.canHover ? pct(r.thr) : '> 100 %']].forEach(([l, v], i) => {
+      const s = document.createElement('span'), lab = document.createElement('i'); lab.textContent = l; s.append(lab, v);
+      const cls = ['tW', 'tT', 'tR', 'tH'][i]; s.style.color = { good: 'var(--green)', warn: 'var(--accent)', bad: 'var(--red)' }[$(cls).className.replace('tile', '').trim()] || 'var(--ink)';
+      mini.appendChild(s);
+    });
+    drawSweep(p, r); drawThrottle(p, r);
+    last = { name: designName, m: r.m, t: r.tHover, twr: r.twr, thr: r.thr, ib: peakIb };
+  }
+
+  function axes(svg, x0, x1, y0, y1, xt, yt, xl, yl, X, Y, xfmt, yfmt) {
+    svgEl(svg, 'rect', { width: 560, height: 280, fill: '#f4efe3' });
+    const F = { 'font-family': 'Jost, sans-serif', 'font-size': 12, fill: '#5a4a20' };
+    xt.forEach((v) => { svgEl(svg, 'line', { x1: X(v), y1: y0, x2: X(v), y2: y1, stroke: '#e2d8bf' }); svgEl(svg, 'text', Object.assign({ x: X(v), y: y0 + 16, 'text-anchor': 'middle' }, F), xfmt(v)); });
+    yt.forEach((v) => { svgEl(svg, 'line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: '#e2d8bf' }); svgEl(svg, 'text', Object.assign({ x: x0 - 6, y: Y(v) + 4, 'text-anchor': 'end' }, F), yfmt(v)); });
+    svgEl(svg, 'line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: '#8a7a4a' });
+    svgEl(svg, 'line', { x1: x0, y1: y0, x2: x0, y2: y1, stroke: '#8a7a4a' });
+    svgEl(svg, 'text', Object.assign({ x: (x0 + x1) / 2, y: 274, 'text-anchor': 'middle', 'font-weight': 600 }, F), xl);
+    svgEl(svg, 'text', Object.assign({ x: 14, y: (y0 + y1) / 2, 'text-anchor': 'middle', 'font-weight': 600, transform: `rotate(-90 14 ${(y0 + y1) / 2})` }, F), yl);
+  }
+  const ticks = (max, n) => { const s = nice(max / n), out = []; for (let v = 0; v <= max + 1e-9; v += s) out.push(v); return out; };
+
+  function drawSweep(p, base) {
+    const svg = $('gSweep'); svg.replaceChildren();
+    const pts = [];
+    for (let i = 0; i <= 44; i++) { const c = p.bC * (0.2 + i * 0.08); const r = model(p, c); pts.push({ c, t: r.tHover, twr: r.twr }); }
+    const cmax = pts[pts.length - 1].c, tmaxRaw = Math.max(1, ...pts.map((q) => q.t || 0));
+    const yt = ticks(tmaxRaw * 1.1, 4), tmax = yt[yt.length - 1] < tmaxRaw ? tmaxRaw * 1.1 : yt[yt.length - 1];
+    const xt = ticks(cmax, 5), x0 = 56, x1 = 544, y0 = 240, y1 = 34;
+    const X = (c) => x0 + c / cmax * (x1 - x0), Y = (t) => y0 - t / tmax * (y0 - y1);
+    axes(svg, x0, x1, y0, y1, xt, yt, 'Battery capacity (mAh)', 'Hover time (min)', X, Y, (v) => v >= 1000 ? (v / 1000) + 'k' : String(v), (v) => String(v));
+    const col = (twr) => twr >= 2 ? '#3f7d2a' : twr >= 1.5 ? '#c8932a' : '#c0392b';
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i]; if (a.t == null || b.t == null) continue;
+      svgEl(svg, 'line', { x1: X(a.c), y1: Y(a.t), x2: X(b.c), y2: Y(b.t), stroke: col(b.twr), 'stroke-width': 3.5, 'stroke-linecap': 'round' });
+    }
+    let best = null; pts.forEach((q) => { if (q.t != null && q.twr >= 2 && (!best || q.t > best.t)) best = q; });
+    if (best) { svgEl(svg, 'circle', { cx: X(best.c), cy: Y(best.t), r: 5, fill: 'none', stroke: '#1f2328', 'stroke-width': 2 }); }
+    if (base.tHover != null) {
+      svgEl(svg, 'circle', { cx: X(p.bC), cy: Y(base.tHover), r: 7, fill: '#e3b34a', stroke: '#1f2328', 'stroke-width': 2 });
+      svgEl(svg, 'text', { x: X(p.bC) + (X(p.bC) > 420 ? -10 : 10), y: Y(base.tHover) - 10, 'text-anchor': X(p.bC) > 420 ? 'end' : 'start', 'font-family': 'Jost, sans-serif', 'font-size': 12, 'font-weight': 700, fill: '#1f2328' }, 'your pack');
+    }
+    // legend
+    [['T/W ≥ 2', '#3f7d2a'], ['1.5–2', '#c8932a'], ['< 1.5', '#c0392b']].forEach(([l, c], i) => {
+      const lx = x0 + 10 + i * 110;
+      svgEl(svg, 'line', { x1: lx, y1: 16, x2: lx + 22, y2: 16, stroke: c, 'stroke-width': 4, 'stroke-linecap': 'round' });
+      svgEl(svg, 'text', { x: lx + 28, y: 20, 'font-family': 'Jost, sans-serif', 'font-size': 12, fill: '#1f2328' }, l);
+    });
+    const cap = $('sweepCap');
+    if (best) {
+      const atEnd = best === pts[pts.length - 1] || pts.indexOf(best) >= pts.length - 2;
+      cap.textContent = atEnd
+        ? 'Flight time is still rising across this range. Battery mass grows with capacity (same cells), so each extra 1,000 mAh buys a little less.'
+        : 'Longest hover while keeping at least 2 : 1 thrust: about ' + best.t.toFixed(1) + ' min with ≈ ' + Math.round(best.c / 100) * 100 + ' mAh (circled). Bigger than that and the extra battery weight cancels the extra energy.';
+    } else cap.textContent = 'No capacity in this range keeps 2 : 1 thrust. Fix thrust first (prop, motor, voltage).';
+  }
+
+  function drawThrottle(p, base) {
+    const svg = $('gThr'); svg.replaceChildren();
+    const pts = []; for (let u = 0; u <= 1.0001; u += 0.05) { const a = base.at(u); pts.push({ u, T: a.s.T / G * 1000, I: a.s.I }); }
+    const hoverG = base.m / p.nMot, Tmax = Math.max(...pts.map((q) => q.T), hoverG) * 1.1, Imax = Math.max(...pts.map((q) => q.I), p.iMax) * 1.1;
+    const x0 = 56, x1 = 504, y0 = 240, y1 = 34, X = (u) => x0 + u * (x1 - x0);
+    const ytT = ticks(Tmax, 4), TT = ytT[ytT.length - 1] >= Tmax ? ytT[ytT.length - 1] : Tmax, YT = (t) => y0 - t / TT * (y0 - y1), YI = (i) => y0 - i / Imax * (y0 - y1);
+    axes(svg, x0, x1, y0, y1, [0, 0.25, 0.5, 0.75, 1], ytT, 'Throttle', 'Thrust per motor (g)', X, YT, (v) => Math.round(v * 100) + '%', (v) => v >= 1000 ? (v / 1000) + 'k' : String(v));
+    const F = { 'font-family': 'Jost, sans-serif', 'font-size': 12 };
+    ticks(Imax, 4).forEach((v) => { if (YI(v) >= y1 - 1) svgEl(svg, 'text', Object.assign({ x: x1 + 6, y: YI(v) + 4, fill: '#2f5fb8' }, F), v + ' A'); });
+    const path = (key, Yf) => pts.map((q, i) => (i ? 'L' : 'M') + X(q.u).toFixed(1) + ' ' + Yf(q[key]).toFixed(1)).join('');
+    svgEl(svg, 'line', { x1: x0, y1: YT(hoverG), x2: x1, y2: YT(hoverG), stroke: '#c0392b', 'stroke-dasharray': '6 5', 'stroke-width': 1.5 });
+    svgEl(svg, 'text', Object.assign({ x: x0 + 6, y: YT(hoverG) - 6, fill: '#c0392b', 'font-weight': 600 }, F), 'hover ' + Math.round(hoverG) + ' g');
+    svgEl(svg, 'line', { x1: x0, y1: YI(p.iMax), x2: x1, y2: YI(p.iMax), stroke: '#2f5fb8', 'stroke-dasharray': '3 4', 'stroke-width': 1.5 });
+    svgEl(svg, 'text', Object.assign({ x: x1 - 4, y: YI(p.iMax) - 6, fill: '#2f5fb8', 'text-anchor': 'end', 'font-weight': 600 }, F), 'motor max ' + p.iMax + ' A');
+    svgEl(svg, 'path', { d: path('T', YT), fill: 'none', stroke: '#c0392b', 'stroke-width': 3 });
+    svgEl(svg, 'path', { d: path('I', YI), fill: 'none', stroke: '#2f5fb8', 'stroke-width': 3 });
+    [['thrust', '#c0392b'], ['current', '#2f5fb8']].forEach(([l, c], i) => {
+      const lx = x0 + 10 + i * 100;
+      svgEl(svg, 'line', { x1: lx, y1: 16, x2: lx + 22, y2: 16, stroke: c, 'stroke-width': 4, 'stroke-linecap': 'round' });
+      svgEl(svg, 'text', Object.assign({ x: lx + 28, y: 20, fill: '#1f2328' }, F), l);
+    });
+  }
+
+  // ---------- compare ----------
+  function drawCompare() {
+    const tb = $('cmp'); tb.replaceChildren();
+    $('cmpHint').style.display = pinned.length ? 'none' : 'block';
+    pinned.forEach((d, i) => {
+      const tr = document.createElement('tr');
+      [d.name, kg(d.m), mins(d.t), d.twr.toFixed(1) + ' : 1', d.thr == null ? '—' : pct(d.thr), Math.round(d.ib) + ' A'].forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      const td = document.createElement('td'), x = document.createElement('button');
+      x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + d.name);
+      x.addEventListener('click', () => { pinned.splice(i, 1); drawCompare(); });
+      td.appendChild(x); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+  $('pin').addEventListener('click', () => {
+    if (!last) return;
+    if (pinned.length >= 6) pinned.shift();
+    pinned.push(Object.assign({}, last)); drawCompare();
+  });
+
+  // ---------- wiring ----------
+  function applyPreset(key) {
+    const pr = PRESETS[key];
+    Object.keys(pr).forEach((k) => { if (k === 'name' || k === 'rc') return; if (k === 'bAuto') $('bAuto').checked = pr[k]; else $(k).value = pr[k]; });
+    const ch = CHEM[pr.bType]; $('use').value = ch.use; $('rc').value = pr.rc != null ? pr.rc : ch.rc; $('ct').value = ''; $('cp').value = '';
+    $('bM').disabled = $('bAuto').checked;
+    designName = pr.name;
+    document.querySelectorAll('.pill').forEach((b) => b.classList.toggle('on', b.dataset.k === key));
+    update();
+  }
+  const bar = $('presets');
+  Object.keys(PRESETS).forEach((k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.dataset.k = k; b.textContent = PRESETS[k].name;
+    b.addEventListener('click', () => applyPreset(k)); bar.appendChild(b);
+  });
+  function edited() {
+    if (designName.indexOf('Custom') !== 0) { customN += 1; designName = 'Custom ' + customN; }
+    else if (pinned.some((d) => d.name === designName)) { customN += 1; designName = 'Custom ' + customN; }
+    document.querySelectorAll('.pill').forEach((b) => b.classList.remove('on'));
+    update();
+  }
+  FIELDS.forEach((k) => $(k).addEventListener('input', edited));
+  $('bType').addEventListener('change', () => { const ch = CHEM[$('bType').value]; $('use').value = ch.use; $('rc').value = ch.rc; edited(); });
+  $('bAuto').addEventListener('change', () => { $('bM').disabled = $('bAuto').checked; edited(); });
+  applyPreset('photo10');
+})();
+</script>
+</body>
+</html>

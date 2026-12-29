@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A short history of going fast · Hypersonics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="course.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; Hypersonics</a>
+  <h1>A short history of going fast</h1>
+  <p class="lede">From the sound barrier to coming home from the Moon in about 20 years.</p>
+
+  <section class="card">
+    <h2>Tap a milestone</h2>
+    <div class="figure"><svg id="gTime" viewBox="0 0 760 340" role="img" aria-label="Peak speed of milestone flights by year, log scale"></svg></div>
+    <div class="read">
+      <div><span>Year</span><b id="rY">—</b></div>
+      <div><span>Flight</span><b id="rN">—</b></div>
+      <div><span>Peak speed</span><b id="rV">—</b></div>
+    </div>
+    <p class="lede" id="rCap" style="margin-top:12px"></p>
+  </section>
+
+  <section class="card">
+    <h2>In 30 seconds</h2>
+    <ul class="points">
+      <li data-n="1">Crewed flight went from Mach 1 (1947) to lunar-return speed (1969) in 22 years.</li>
+      <li data-n="2">Capsules and the Shuttle fly hypersonic only on the way down, with no engine running.</li>
+      <li data-n="3">Air-breathing hypersonic flight is much harder: X-43A and X-51A burned for seconds to minutes.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Watch</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/-85UpeSOuc8" title="NASA Armstrong: historic hypersonic research" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    <p class="watch" style="margin-top:10px">NASA Armstrong's look back at its hypersonic research, from the X-15 to the X-43A.</p>
+  </section>
+
+  <nav class="more" id="more" aria-label="More topics"></nav>
+  <p class="foot">Approximate public figures from NASA and other open sources, rounded.</p>
+</div>
+<script src="course.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const S = Course.svg, $ = (id) => document.getElementById(id), F = 'Jost, sans-serif';
+  // [year, name, peak speed km/s, label shown, caption]
+  const EV = [
+    [1947, 'Bell X-1', 0.31, '≈ Mach 1.06', 'First piloted aircraft to fly faster than sound.'],
+    [1961, 'Vostok 1 (Gagarin)', 7.8, '≈ 7.8 km/s', 'First human in orbit. Re-entry is the first crewed hypersonic flight.'],
+    [1967, 'X-15A-2', 2.02, 'Mach 6.7', 'Still the speed record for a crewed, powered aircraft. Its skin was scorched by the heat.'],
+    [1969, 'Apollo 10', 11.08, '≈ 39,900 km/h', 'Fastest humans ever, on the way home from the Moon.'],
+    [1981, 'Space Shuttle STS-1', 7.8, '≈ Mach 25', 'First winged spacecraft to glide home from orbit, protected by heat-shield tiles.'],
+    [2004, 'X-43A', 3.1, '≈ Mach 9.6', 'Uncrewed scramjet test: air-breathing engine burned for about 10 seconds.'],
+    [2013, 'X-51A', 1.5, '≈ Mach 5.1', 'Uncrewed scramjet test with a burn of about 210 seconds.'],
+  ];
+  const svg = $('gTime');
+  S(svg, 'rect', { width: 760, height: 340, fill: '#f4efe3' });
+  const x0 = 70, x1 = 730, y0 = 290, y1 = 30, lo = Math.log10(0.2), hi = Math.log10(15);
+  const X = (yr) => x0 + (yr - 1940) / (2020 - 1940) * (x1 - x0), Y = (v) => y0 - (Math.log10(v) - lo) / (hi - lo) * (y0 - y1);
+  for (let yr = 1940; yr <= 2020; yr += 20) S(svg, 'text', { x: X(yr), y: y0 + 20, 'font-size': 12, 'text-anchor': 'middle', fill: '#5a4a20', 'font-family': F }, String(yr));
+  [0.3, 1, 3, 10].forEach((v) => {
+    S(svg, 'line', { x1: x0, y1: Y(v), x2: x1, y2: Y(v), stroke: '#d8ccb0' });
+    S(svg, 'text', { x: x0 - 8, y: Y(v) + 4, 'font-size': 12, 'text-anchor': 'end', fill: '#5a4a20', 'font-family': F }, v + ' km/s');
+  });
+  // hypersonic band (≈ Mach 5 ≈ 1.5 km/s and up)
+  S(svg, 'rect', { x: x0, y: y1, width: x1 - x0, height: Y(1.5) - y1, fill: '#e3b34a', opacity: 0.18 });
+  S(svg, 'text', { x: x0 + 8, y: Y(1.5) - 6, 'font-size': 12, 'text-anchor': 'start', fill: '#8a6414', 'font-weight': 600, 'font-family': F }, 'hypersonic (≈ Mach 5+)');
+  S(svg, 'line', { x1: x0, y1: y0, x2: x1, y2: y0, stroke: '#8a7a4a' });
+  S(svg, 'line', { x1: x0, y1: y0, x2: x0, y2: y1, stroke: '#8a7a4a' });
+  const dots = [];
+  function pick(i) {
+    const [yr, name, , lab, cap] = EV[i];
+    $('rY').textContent = yr; $('rN').textContent = name; $('rV').textContent = lab; $('rCap').textContent = cap;
+    dots.forEach((d, k) => { d.setAttribute('r', k === i ? 11 : 8); d.setAttribute('fill', k === i ? '#c0392b' : '#1f2328'); });
+  }
+  EV.forEach(([yr, name, v], i) => {
+    const g = S(svg, 'g', { tabindex: 0, role: 'button', 'aria-label': yr + ' ' + name, style: 'cursor:pointer' });
+    S(g, 'circle', { cx: X(yr), cy: Y(v), r: 18, fill: 'transparent' });
+    dots.push(S(g, 'circle', { cx: X(yr), cy: Y(v), r: 8, fill: '#1f2328' }));
+    const above = i % 2 === 0;
+    S(g, 'text', { x: X(yr), y: Y(v) + (above ? -16 : 26), 'font-size': 12, 'text-anchor': 'middle', fill: '#1f2328', 'font-weight': 600, 'font-family': F }, name.replace(' (Gagarin)', ''));
+    g.addEventListener('click', () => pick(i));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });
+  });
+  pick(2);
+  Course.more($('more'), 'history.html');
+})();
+</script>
+</body>
+</html>

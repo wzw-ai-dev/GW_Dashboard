@@ -1,4 +1,4 @@
-import base64, csv, hmac, html, io, ipaddress, json, os, re, socket, threading, time
+import base64, csv, hmac, html, io, ipaddress, json, mimetypes, os, re, socket, threading, time
 from calendar import timegm
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -7,7 +7,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory
 
 app = Flask(__name__)
 
@@ -2953,7 +2953,7 @@ dialog::backdrop{background:rgb(5 8 10 / .72)}
 <div class="bg" aria-hidden="true"></div>
 <div class="stage">
 <main class="page">
-  <a class="back" href="/">&larr; Home</a>
+  <a class="back" href="/tools">&larr; Tools</a>
   <h1>Standards Library</h1>
   <p class="lede">Free, publicly released standards that engineers use in acquisition and design. Open a standard to get the official document, read a quick overview, or ask it a question: answers are passages quoted from the document itself, with page numbers.</p>
 
@@ -3410,7 +3410,7 @@ h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,5v
 <div class="bg" aria-hidden="true"></div>
 <div class="stage">
   <main class="page">
-    <a class="back" href="/">&larr; Home</a>
+    <a class="back" href="/tools">&larr; Tools</a>
     <h1>Top 10 News</h1>
     <p class="st" id="st" aria-live="polite"></p>
     <div class="topics" id="topics" role="group" aria-label="Choose a topic"></div>
@@ -5161,7 +5161,7 @@ dialog::backdrop{background:rgb(0 0 0 / .55)}
   <div class="msg" id="msg"><p>Loading the map…</p></div>
 </main>
 <header class="bar" id="bar">
-  <a class="back" href="/" aria-label="Home">&larr;<span class="bk"> Home</span></a>
+  <a class="back" href="/wargaming" aria-label="Wargaming">&larr;<span class="bk"> Wargaming</span></a>
   <div class="ctrl">
     <button class="pick strike" id="pickS" type="button" aria-haspopup="dialog"><span class="pt">Choose your Strike</span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
@@ -5926,13 +5926,14 @@ BATTLE_HTML = BATTLE_PAGE.replace("__BATTLE_DATA__", json.dumps(BATTLE_LAB).repl
 
 
 HOME = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GW University</title>
+<title>Apps · ATLAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Layout: full-window "game select" screen in the Battle Lab command-map style.
-   Crest and welcome at the top; Battle Lab is a wide featured banner; the other three apps sit in one row below.
+   Crest and welcome at the top; Battle Lab is a wide featured banner; three apps in the next row, then
+   Simulators and GW University side by side.
    Phone: everything stacks in one column. */
 :root{
   color-scheme:dark;
@@ -5974,8 +5975,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
   text-shadow:3px 3px 0 rgb(227 179 74 / .4);text-wrap:balance}
 .lede{margin:8px 0 0;max-width:52rem;color:var(--muted);font-size:clamp(.95rem,1.2vw,1.08rem);line-height:1.45}
 
-/* app grid: Battle Lab across the top, three apps below */
-.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(210px,1.25fr) minmax(200px,1fr);gap:clamp(14px,1.6vw,22px);min-height:0}
+/* app grid: Battle Lab across the top, three apps in the middle row, Simulators and GW University below */
+.apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(190px,1fr) auto auto;gap:clamp(14px,1.6vw,22px);min-height:0}
+.apps>.small{min-height:160px}  /* the two lower rows fit their text; Battle Lab takes the space left */
+.apps>.small{grid-column:span 2}
+.apps>.small.half{grid-column:span 3}
 
 .card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;overflow:hidden;box-sizing:border-box;padding:clamp(16px,2vw,26px);
   border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#1b2630,#11181e);color:inherit;text-decoration:none;
@@ -6009,15 +6013,57 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
 .small .desc{font-size:.93rem}
 .small::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(70% 60% at 90% 0%,rgb(227 179 74 / .07),transparent 70%)}
 
+/* three module buttons: GW University, Wargaming, GW Dictionary */
+.apps.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(300px,1fr)}
+.big{justify-content:space-between;gap:20px}
+.big::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(80% 60% at 80% 0%,rgb(227 179 74 / .1),transparent 70%)}
+.bigicon{position:relative;z-index:1;width:clamp(76px,8vw,124px);height:auto;filter:drop-shadow(0 8px 14px rgb(0 0 0 / .5))}
+.big .name{font-size:clamp(1.5rem,2.6vw,2.2rem)}
+.big .go{padding:10px 22px;font-size:.85rem}
+.big:hover .go,.big:focus-visible .go{background:var(--accent);color:var(--accent-ink)}
+.big{justify-content:flex-end}
+.big .art{inset:0 0 auto 0;height:auto;transform-origin:50% 30%;transition:transform .6s ease-out}
+.big:hover .art,.big:focus-visible .art{transform:scale(1.04)}
+.scrim{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgb(13 18 22 / .97) 0%,rgb(13 18 22 / .85) 26%,rgb(13 18 22 / .2) 52%,transparent 68%)}
+.art .tw{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.art .drift{animation:drift 45s linear infinite}
+@keyframes drift{from{transform:translateX(-80px)}to{transform:translateX(480px)}}
+.art .glow{animation:glow 3.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.5}}
+.art .rise{animation:rise 8s ease-in infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(18px,-210px) rotate(30deg);opacity:0}}
+.art .boom{transform-box:fill-box;transform-origin:center;animation:boom 3s ease-out infinite}
+@keyframes boom{0%{transform:scale(.2);opacity:1}35%{transform:scale(1.6);opacity:0}100%{transform:scale(1.6);opacity:0}}
+.art .spin-slow{animation:spin 9s linear infinite}
+.art .spin-rev{animation:spin 6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.art .blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.art .flick{animation:flick 5s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.85}48%{opacity:.55}50%{opacity:.95}}
+.art .glint{transform-box:fill-box;transform-origin:center;animation:glint 2.4s ease-in-out infinite}
+@keyframes glint{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+.art .wrench{transform-box:view-box;transform-origin:110px 280px;animation:wrench 1.8s ease-in-out infinite alternate}
+@keyframes wrench{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+.art .hammer{transform-box:view-box;transform-origin:289px 280px;animation:hammer .9s ease-in infinite alternate}
+@keyframes hammer{from{transform:rotate(-16deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.art *{animation:none!important}.big:hover .art{transform:none}}
+
 .foot{margin:0;color:var(--muted);font-size:.82rem;text-align:center}
+.home{justify-self:start;color:var(--muted);font-family:var(--display);font-weight:500;font-size:.92rem;letter-spacing:.06em;text-decoration:none}
+.home:hover{color:var(--ink);text-decoration:underline}
 
 /* PC: lock the menu to the window so the apps share exactly the space left under the header */
-@media (min-width:721px) and (min-height:620px){
+@media (min-width:721px) and (min-height:760px){
   .wrap{height:100vh;height:100dvh}
 }
 @media (max-width:720px){
   .top{align-items:flex-start}
   .apps{grid-template-columns:1fr;grid-template-rows:none}
+  .apps>.small,.apps>.small.half{grid-column:auto}
+  .apps.three{grid-template-columns:1fr;grid-template-rows:none}
+  .big{min-height:max(520px,calc(100vw * 1.32))}
   .hero{min-height:300px}
   .small{min-height:170px}
 }
@@ -6026,8 +6072,310 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
 </head><body>
 <div class="bg" aria-hidden="true"></div>
 <div class="wrap">
+  <a class="home" href="/">&larr; Home</a>
+
+  <nav class="apps three" aria-label="Modules">
+    <a class="card big" href="/university">
+      <svg class="art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <!-- night campus: twinkling stars, crescent moon, drifting clouds, domed hall with the GW U crest, lit windows, rising graduation caps -->
+        <defs>
+          <linearGradient id="u-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1624"/><stop offset=".55" stop-color="#1b2b38"/><stop offset="1" stop-color="#10171c"/></linearGradient>
+          <radialGradient id="u-halo"><stop offset="0" stop-color="#f4efe3" stop-opacity=".5"/><stop offset="1" stop-color="#f4efe3" stop-opacity="0"/></radialGradient>
+          <linearGradient id="u-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece0b8"/><stop offset="1" stop-color="#a8996c"/></linearGradient>
+          <radialGradient id="u-door"><stop offset="0" stop-color="#ffe09a"/><stop offset="1" stop-color="#e3b34a" stop-opacity=".35"/></radialGradient>
+        </defs>
+        <rect width="400" height="500" fill="url(#u-sky)"/>
+        <g fill="#f4efe3">
+          <circle class="tw" cx="40" cy="40" r="1.6"/><circle class="tw" cx="90" cy="82" r="1.2" style="animation-delay:-1s"/>
+          <circle class="tw" cx="150" cy="30" r="1.8" style="animation-delay:-2s"/><circle class="tw" cx="232" cy="58" r="1.3" style="animation-delay:-.5s"/>
+          <circle class="tw" cx="268" cy="18" r="1.5" style="animation-delay:-1.6s"/><circle class="tw" cx="372" cy="135" r="1.4" style="animation-delay:-2.4s"/>
+          <circle class="tw" cx="22" cy="142" r="1.1" style="animation-delay:-.9s"/><circle class="tw" cx="122" cy="128" r="1" style="animation-delay:-1.3s"/>
+          <circle class="tw" cx="385" cy="30" r="1.2" style="animation-delay:-2.8s"/><circle class="tw" cx="60" cy="100" r="0.9" style="animation-delay:-.3s"/>
+        </g>
+        <circle cx="326" cy="72" r="58" fill="url(#u-halo)"/>
+        <circle cx="326" cy="72" r="19" fill="#f4efe3"/><circle cx="335" cy="65" r="17" fill="#15242f"/>
+        <g class="drift" opacity=".32" fill="#8e9c93"><ellipse cx="0" cy="112" rx="46" ry="8"/><ellipse cx="24" cy="105" rx="24" ry="7"/></g>
+        <g class="drift" style="animation-duration:70s;animation-delay:-30s" opacity=".22" fill="#8e9c93"><ellipse cx="0" cy="160" rx="62" ry="7"/></g>
+        <!-- dome and flag -->
+        <rect x="170" y="94" width="60" height="26" fill="#c9bb8f"/>
+        <g fill="#5a4f30"><rect x="180" y="100" width="6" height="14" rx="3"/><rect x="197" y="100" width="6" height="14" rx="3"/><rect x="214" y="100" width="6" height="14" rx="3"/></g>
+        <path d="M162 96a38 36 0 0 1 76 0z" fill="url(#u-stone)" stroke="#8a7d58"/>
+        <rect x="195" y="52" width="10" height="10" fill="#e6d9b0"/>
+        <line x1="200" y1="52" x2="200" y2="20" stroke="#cbbd92" stroke-width="2"/>
+        <path fill="#e3b34a"><animate attributeName="d" dur="1.8s" repeatCount="indefinite" values="M201 21c8-3 14 3 22 0v12c-8 3-14-3-22 0z;M201 21c8 3 14-3 22 0v12c-8-3-14 3-22 0z;M201 21c8-3 14 3 22 0v12c-8 3-14-3-22 0z"/></path>
+        <!-- side wings with lit windows -->
+        <rect x="26" y="202" width="68" height="83" fill="#b9aa7c"/><rect x="306" y="202" width="68" height="83" fill="#b9aa7c"/>
+        <rect x="22" y="194" width="76" height="9" fill="#d8caa0"/><rect x="302" y="194" width="76" height="9" fill="#d8caa0"/>
+        <g fill="#e3b34a">
+          <rect class="glow" x="36" y="214" width="11" height="18" rx="5"/><rect class="glow" x="55" y="214" width="11" height="18" rx="5" style="animation-delay:-1.2s"/><rect class="glow" x="74" y="214" width="11" height="18" rx="5" style="animation-delay:-2.1s"/>
+          <rect class="glow" x="36" y="248" width="11" height="18" rx="5" style="animation-delay:-.7s"/><rect x="55" y="248" width="11" height="18" rx="5" fill="#3a3426"/><rect class="glow" x="74" y="248" width="11" height="18" rx="5" style="animation-delay:-1.7s"/>
+          <rect class="glow" x="315" y="214" width="11" height="18" rx="5" style="animation-delay:-.4s"/><rect x="334" y="214" width="11" height="18" rx="5" fill="#3a3426"/><rect class="glow" x="353" y="214" width="11" height="18" rx="5" style="animation-delay:-2.6s"/>
+          <rect class="glow" x="315" y="248" width="11" height="18" rx="5" style="animation-delay:-1.4s"/><rect class="glow" x="334" y="248" width="11" height="18" rx="5" style="animation-delay:-.2s"/><rect class="glow" x="353" y="248" width="11" height="18" rx="5" style="animation-delay:-3s"/>
+        </g>
+        <!-- main hall: colonnade, frieze, pediment with the GW U crest -->
+        <rect x="88" y="180" width="224" height="105" fill="#3a3426"/>
+        <path class="glow" d="M186 285v-42a14 14 0 0 1 28 0v42z" fill="url(#u-door)"/>
+        <g fill="url(#u-stone)">
+          <rect x="98" y="184" width="14" height="101"/><rect x="132" y="184" width="14" height="101"/><rect x="164" y="184" width="14" height="101"/>
+          <rect x="222" y="184" width="14" height="101"/><rect x="254" y="184" width="14" height="101"/><rect x="288" y="184" width="14" height="101"/>
+        </g>
+        <rect x="84" y="166" width="232" height="17" fill="#d8caa0" stroke="#8a7d58"/>
+        <text x="200" y="178.5" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="9.5" letter-spacing="3.5" fill="#4a3f22">GW UNIVERSITY</text>
+        <polygon points="76,167 200,114 324,167" fill="url(#u-stone)" stroke="#8a7d58" stroke-width="2"/>
+        <!-- the ASPC-GW crest from the home page, scaled onto the pediment -->
+        <g transform="translate(182.6 121) scale(.29)">
+          <path d="M60 4 112 17v47c0 37-24 61-52 72C32 125 8 101 8 64V17z" fill="#18222a" stroke="#e3b34a" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M60 12 104 23v41c0 31-20 52-44 62-24-10-44-31-44-62V23z" fill="none" stroke="#e3b34a" stroke-width="1.4" opacity=".45"/>
+          <path d="M26 62Q52 20 92 36" fill="none" stroke="#e3b34a" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <path d="M92 29l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#e3b34a"/>
+          <rect x="10" y="66" width="100" height="24" rx="3" fill="#e3b34a"/>
+          <text x="60" y="83.5" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="15.5" letter-spacing="1.2" fill="#1c1505">ASPC-GW</text>
+          <path d="M60 104c-8-5-18-6-26-4v18c8-2 18-1 26 4 8-5 18-6 26-4v-18c-8-2-18-1-26 4zM60 104v18" fill="none" stroke="#cbbd92" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>
+        <rect x="74" y="285" width="252" height="8" fill="#9a8d63"/><rect x="62" y="293" width="276" height="8" fill="#7d7150"/>
+        <!-- grounds -->
+        <rect x="0" y="301" width="400" height="199" fill="#121b15"/>
+        <path d="M178 301h44l70 199H108z" fill="#26291f"/>
+        <g fill="#1d3124"><circle cx="16" cy="272" r="28"/><circle cx="44" cy="286" r="20"/><circle cx="384" cy="272" r="28"/><circle cx="356" cy="286" r="20"/></g>
+        <g><line x1="150" y1="301" x2="150" y2="330" stroke="#5a6670" stroke-width="2"/><circle class="glow" cx="150" cy="301" r="5" fill="#ffe09a"/>
+           <line x1="250" y1="301" x2="250" y2="330" stroke="#5a6670" stroke-width="2"/><circle class="glow" cx="250" cy="301" r="5" fill="#ffe09a" style="animation-delay:-1.8s"/></g>
+        <!-- graduation caps tossed into the air -->
+        <g class="rise"><g transform="translate(118 262)"><path d="M-11 0 0-5 11 0 0 5z" fill="#e3b34a"/><path d="M-5 2v4c3 2 7 2 10 0V2" fill="none" stroke="#e3b34a" stroke-width="1.6"/></g></g>
+        <g class="rise" style="animation-delay:-3s"><g transform="translate(276 268)"><path d="M-11 0 0-5 11 0 0 5z" fill="#e3b34a"/><path d="M-5 2v4c3 2 7 2 10 0V2" fill="none" stroke="#e3b34a" stroke-width="1.6"/></g></g>
+        <g class="rise" style="animation-delay:-5.5s"><g transform="translate(206 300)"><path d="M-9 0 0-4 9 0 0 4z" fill="#cbbd92"/><path d="M-4 2v3c2 2 6 2 8 0V2" fill="none" stroke="#cbbd92" stroke-width="1.4"/></g></g>
+      </svg>
+      <span class="scrim" aria-hidden="true"></span>
+      <span class="txt">
+        <span class="name">GW University</span>
+        <span class="desc">Get your degree in GW here! Learn about the subsystems of a GW through animations and interactive games</span>
+        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
+      </span>
+    </a>
+
+    <a class="card big" href="/wargaming">
+      <svg class="art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <!-- command map: red and blue forces either side of a front line, missiles arcing across, impacts, radar sweep, a jet overhead -->
+        <defs>
+          <pattern id="w-gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgb(150 185 150 / .14)"/></pattern>
+          <radialGradient id="w-fire"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#ffb347"/><stop offset="1" stop-color="#f06050" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="400" height="500" fill="#142029"/>
+        <path d="M0 50c60-20 120 12 150 62s-10 120 20 170 0 120-40 168H0z" fill="#2e3829" stroke="#5f6d55" stroke-width="2"/>
+        <path d="M400 34c-70 10-130 42-150 102s30 110 0 170 20 120 60 194h90z" fill="#26332b" stroke="#5f6d55" stroke-width="2"/>
+        <rect width="400" height="500" fill="url(#w-gr)"/>
+        <path d="M200 0c-30 80 30 140 0 220s30 160 0 280" fill="none" stroke="rgb(227 179 74 / .55)" stroke-width="2" stroke-dasharray="8 7"><animate attributeName="stroke-dashoffset" from="0" to="-30" dur="1.5s" repeatCount="indefinite"/></path>
+        <text x="18" y="32" font-family="Jost, sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="#f06050">RED FORCE</text>
+        <text x="382" y="32" text-anchor="end" font-family="Jost, sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="#78aaff">BLUE FORCE</text>
+        <!-- range rings and the blue radar sweep -->
+        <circle cx="82" cy="240" r="72" fill="rgb(224 72 60 / .12)" stroke="rgb(240 96 80 / .8)" stroke-width="2" stroke-dasharray="10 7"/>
+        <circle cx="318" cy="246" r="64" fill="rgb(80 140 240 / .12)" stroke="rgb(120 170 255 / .8)" stroke-width="2" stroke-dasharray="10 7"/>
+        <g><path d="M318 246L382 246A64 64 0 0 0 363 201z" fill="rgb(120 170 255 / .28)"/><animateTransform attributeName="transform" type="rotate" from="0 318 246" to="-360 318 246" dur="5s" repeatCount="indefinite"/></g>
+        <!-- red forces (facing right) -->
+        <g fill="#f06050" stroke="#000" stroke-width="1.2">
+          <g transform="translate(46 196)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#f06050" stroke-width="3"/></g>
+          <g transform="translate(78 250)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#f06050" stroke-width="3"/></g>
+          <g transform="translate(40 292)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#f06050" stroke-width="3"/></g>
+          <g transform="translate(58 140)"><rect y="10" width="36" height="10" rx="2"/><rect x="6" y="2" width="26" height="7" rx="2" transform="rotate(-18 6 6)"/></g>
+        </g>
+        <!-- blue forces (facing left) -->
+        <g fill="#78aaff" stroke="#000" stroke-width="1.2">
+          <g transform="translate(354 190) scale(-1 1)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#78aaff" stroke-width="3"/></g>
+          <g transform="translate(332 252) scale(-1 1)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#78aaff" stroke-width="3"/></g>
+          <g transform="translate(368 296) scale(-1 1)"><rect y="6" width="30" height="10" rx="3"/><rect x="8" width="14" height="8" rx="2"/><path d="M22 4h13" stroke="#78aaff" stroke-width="3"/></g>
+          <g transform="translate(300 128)"><path d="M0 18a18 18 0 0 1 36 0z"/><rect x="-4" y="18" width="44" height="8" rx="2"/></g>
+        </g>
+        <!-- missiles arcing across the front, each landing in a burst -->
+        <path id="w-a1" d="M96 246Q200 60 316 238" fill="none" stroke="rgb(240 96 80 / .7)" stroke-width="2" stroke-dasharray="5 6"/>
+        <path id="w-a2" d="M326 284Q210 150 72 288" fill="none" stroke="rgb(120 170 255 / .7)" stroke-width="2" stroke-dasharray="5 6"/>
+        <circle r="4.5" fill="#ffd27a"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#w-a1"/></animateMotion></circle>
+        <circle r="4.5" fill="#d6e6ff"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite"><mpath href="#w-a2"/></animateMotion></circle>
+        <circle class="boom" cx="316" cy="238" r="18" fill="url(#w-fire)"/>
+        <circle class="boom" cx="72" cy="288" r="18" fill="url(#w-fire)" style="animation-delay:1.5s"/>
+        <circle class="boom" cx="236" cy="330" r="12" fill="url(#w-fire)" style="animation-delay:.8s;animation-duration:2.2s"/>
+        <circle class="boom" cx="150" cy="190" r="10" fill="url(#w-fire)" style="animation-delay:2.2s;animation-duration:2.6s"/>
+        <!-- a jet crossing overhead -->
+        <g><path d="M0 0l16 5-16 5 4-5z" fill="#d6e6ff"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="M430 96C300 56 160 136 -40 70"/></g>
+      </svg>
+      <span class="scrim" aria-hidden="true"></span>
+      <span class="txt">
+        <span class="name">Wargaming</span>
+        <span class="desc">Simulators and Tools to help GW engineers design and analyse</span>
+        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
+      </span>
+    </a>
+
+    <a class="card big" href="/tools">
+      <svg class="art" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <!-- workshop: pegboard, spinning gears, flickering lamp, a quad drone on the bench with spinning props, two engineers with shining tools -->
+        <defs>
+          <pattern id="t-peg" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.6" fill="rgb(203 189 146 / .16)"/></pattern>
+          <linearGradient id="t-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".42"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></linearGradient>
+          <linearGradient id="t-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#bfcbd3"/><stop offset="1" stop-color="#6f7c85"/></linearGradient>
+        </defs>
+        <rect width="400" height="500" fill="#18212a"/>
+        <rect width="400" height="300" fill="url(#t-peg)"/>
+        <g fill="none" stroke="rgb(203 189 146 / .22)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M28 54h64l-8 18H28z"/><path d="M36 72v6M48 72v6M60 72v6M72 72v6"/>
+          <path d="M330 44l22 44M352 44l-22 44"/><circle cx="374" cy="64" r="8"/>
+        </g>
+        <g transform="translate(74 150)"><g class="spin-slow"><circle r="20" fill="none" stroke="rgb(227 179 74 / .38)" stroke-width="9" stroke-dasharray="7 5.5"/><circle r="8" fill="none" stroke="rgb(227 179 74 / .38)" stroke-width="3"/></g></g>
+        <g transform="translate(104 178)"><g class="spin-rev"><circle r="12" fill="none" stroke="rgb(227 179 74 / .3)" stroke-width="7" stroke-dasharray="5 4.4"/></g></g>
+        <g transform="translate(330 150)"><g class="spin-slow" style="animation-duration:12s"><circle r="16" fill="none" stroke="rgb(203 189 146 / .3)" stroke-width="8" stroke-dasharray="6 5"/></g></g>
+        <!-- lamp and its light -->
+        <line x1="200" y1="0" x2="200" y2="40" stroke="#5a6670" stroke-width="2"/>
+        <path d="M180 54h40l-8-15h-24z" fill="#3a4650"/><ellipse cx="200" cy="54" rx="10" ry="3" fill="#fff3c4"/>
+        <polygon class="flick" points="182,54 218,54 306,300 94,300" fill="url(#t-cone)"/>
+        <!-- workbench -->
+        <rect x="0" y="384" width="400" height="116" fill="#11181e"/>
+        <rect x="36" y="300" width="328" height="14" rx="2" fill="#7a5a34"/><rect x="36" y="300" width="328" height="4" fill="#9a7444"/>
+        <rect x="54" y="314" width="10" height="70" fill="#5a4226"/><rect x="336" y="314" width="10" height="70" fill="#5a4226"/>
+        <!-- drone on the bench -->
+        <path d="M180 300l7-14M220 300l-7-14" stroke="#2a3238" stroke-width="3" stroke-linecap="round"/>
+        <line x1="130" y1="272" x2="270" y2="272" stroke="#3a4650" stroke-width="6" stroke-linecap="round"/>
+        <rect x="124" y="263" width="12" height="11" rx="2" fill="#737b80"/><rect x="264" y="263" width="12" height="11" rx="2" fill="#737b80"/>
+        <rect x="128" y="259" width="4" height="5" fill="#cbbd92"/><rect x="268" y="259" width="4" height="5" fill="#cbbd92"/>
+        <ellipse cx="130" cy="258" rx="30" ry="3.2" fill="rgb(217 226 214 / .6)"><animate attributeName="rx" values="30;5;30" dur=".18s" repeatCount="indefinite"/></ellipse>
+        <ellipse cx="270" cy="258" rx="30" ry="3.2" fill="rgb(217 226 214 / .6)"><animate attributeName="rx" values="5;30;5" dur=".18s" repeatCount="indefinite"/></ellipse>
+        <rect x="170" y="262" width="60" height="26" rx="9" fill="#5b6870" stroke="#8f9ba1" stroke-width="1.5"/>
+        <path d="M180 262a20 12 0 0 1 40 0z" fill="#2a3238"/>
+        <circle cx="200" cy="290" r="5" fill="#1b3550" stroke="#78aaff" stroke-width="1.5"/>
+        <circle class="blink" cx="178" cy="275" r="2.6" fill="#8fc46a"/><circle class="blink" cx="222" cy="275" r="2.6" fill="#f06050" style="animation-delay:-.5s"/>
+        <!-- engineer with a shining wrench -->
+        <g>
+          <rect x="84" y="330" width="11" height="54" rx="3" fill="#2a3a55"/><rect x="99" y="330" width="11" height="54" rx="3" fill="#2a3a55"/>
+          <rect x="81" y="380" width="16" height="7" rx="3" fill="#1c1505"/><rect x="97" y="380" width="16" height="7" rx="3" fill="#1c1505"/>
+          <path d="M82 284l-10 36" stroke="#3f6fa8" stroke-width="10" stroke-linecap="round"/><circle cx="72" cy="322" r="5.5" fill="#d9a877"/>
+          <rect x="78" y="268" width="38" height="68" rx="11" fill="#3f6fa8"/>
+          <path d="M86 270v20h22v-20" fill="none" stroke="#2f5a8c" stroke-width="3"/><circle cx="90" cy="292" r="2" fill="#e3b34a"/><circle cx="104" cy="292" r="2" fill="#e3b34a"/>
+          <circle cx="97" cy="250" r="15" fill="#d9a877"/>
+          <path d="M81 248a16 16 0 0 1 32 0z" fill="#e3b34a"/><rect x="78" y="245" width="38" height="4.5" rx="2.2" fill="#c8932a"/>
+          <rect x="88" y="251" width="18" height="6" rx="3" fill="#1b3550" stroke="#78aaff"/>
+          <path d="M92 261q5 4 10 0" fill="none" stroke="#5a3a22" stroke-width="1.6" stroke-linecap="round"/>
+          <g class="wrench">
+            <path d="M110 280l22-36" stroke="#3f6fa8" stroke-width="10" stroke-linecap="round"/><circle cx="132" cy="244" r="6" fill="#d9a877"/>
+            <g transform="translate(132 244) rotate(-35)">
+              <rect x="-4" y="-48" width="8" height="50" rx="3.5" fill="url(#t-steel)"/>
+              <path d="M-12-48a12 12 0 1 1 24 0h-6v-8h-12v8z" fill="url(#t-steel)"/>
+              <g transform="translate(8 -60)"><path class="glint" d="M0-8 1.8-1.8 8 0 1.8 1.8 0 8-1.8 1.8-8 0-1.8-1.8z" fill="#fff"/></g>
+              <g transform="translate(-3 -24)"><path class="glint" style="animation-delay:-1.2s" d="M0-5 1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z" fill="#fff"/></g>
+            </g>
+          </g>
+        </g>
+        <!-- engineer with a shining hammer -->
+        <g>
+          <rect x="292" y="330" width="11" height="54" rx="3" fill="#2f3a40"/><rect x="307" y="330" width="11" height="54" rx="3" fill="#2f3a40"/>
+          <rect x="289" y="380" width="16" height="7" rx="3" fill="#1c1505"/><rect x="305" y="380" width="16" height="7" rx="3" fill="#1c1505"/>
+          <path d="M324 284l10 36" stroke="#e0763c" stroke-width="10" stroke-linecap="round"/><circle cx="334" cy="322" r="5.5" fill="#8d5a3b"/>
+          <rect x="287" y="268" width="38" height="68" rx="11" fill="#e0763c"/>
+          <rect x="287" y="292" width="38" height="4" fill="#f4efe3" opacity=".85"/><rect x="287" y="312" width="38" height="4" fill="#f4efe3" opacity=".85"/>
+          <circle cx="306" cy="250" r="15" fill="#8d5a3b"/>
+          <path d="M290 248a16 16 0 0 1 32 0z" fill="#f4efe3"/><rect x="287" y="245" width="38" height="4.5" rx="2.2" fill="#cbbd92"/>
+          <rect x="297" y="251" width="18" height="6" rx="3" fill="#1b3550" stroke="#78aaff"/>
+          <path d="M301 261q5 4 10 0" fill="none" stroke="#3a2214" stroke-width="1.6" stroke-linecap="round"/>
+          <g class="hammer">
+            <path d="M289 280l-23-34" stroke="#e0763c" stroke-width="10" stroke-linecap="round"/><circle cx="266" cy="246" r="6" fill="#8d5a3b"/>
+            <g transform="translate(266 246) rotate(28)">
+              <rect x="-3.5" y="-42" width="7" height="46" rx="2.5" fill="#8a5a2b"/>
+              <rect x="-15" y="-54" width="30" height="13" rx="3" fill="url(#t-steel)"/>
+              <g transform="translate(-12 -56)"><path class="glint" style="animation-delay:-.6s" d="M0-8 1.8-1.8 8 0 1.8 1.8 0 8-1.8 1.8-8 0-1.8-1.8z" fill="#fff"/></g>
+            </g>
+          </g>
+        </g>
+        <!-- sparks from the work -->
+        <g transform="translate(246 236)"><g class="boom" style="animation-duration:1.8s"><path d="M0 0l-9-6M0 0l10-5M0 0l-2-11M0 0l7 8M0 0l-8 7" stroke="#ffd27a" stroke-width="2.2" stroke-linecap="round"/></g></g>
+      </svg>
+      <span class="scrim" aria-hidden="true"></span>
+      <span class="txt">
+        <span class="name">GW Dictionary</span>
+        <span class="desc">References and Guidelines for reference</span>
+        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
+      </span>
+    </a>
+  </nav>
+
+  <p class="foot">For learning and discussion. Built from public information only.</p>
+</div>
+</body></html>"""
+
+
+# Landing page: crest and welcome on top, a spinning 3D cutaway of a generic cruise missile in the middle
+# (drag left/right to spin; one side is cut away to show a typical internal layout) and an Enter button
+# that leads to the app menu at /apps. Three.js is loaded from jsDelivr; all labels use textContent.
+LANDING = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ATLAS · GW University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d1216;--ink:#d9e2d6;--muted:#8e9c93;--line:#34434b;--panel:#151e25;--accent:#e3b34a;--accent-ink:#1c1505;
+  --display:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --body:"Zilla Slab","Archer","Rockwell",Georgia,serif;
+}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(ellipse at 50% 55%,transparent 40%,rgb(0 0 0 / .6)),
+  radial-gradient(50% 40% at 85% 0%,rgb(227 179 74 / .09),transparent 70%),
+  radial-gradient(40% 35% at 45% 60%,rgb(120 170 255 / .06),transparent 70%),
+  linear-gradient(rgb(150 185 150 / .06) 1px,transparent 1px) 0 0 / 64px 64px,
+  linear-gradient(90deg,rgb(150 185 150 / .06) 1px,transparent 1px) 0 0 / 64px 64px,
+  var(--bg)}
+.wrap{position:relative;z-index:1;height:100vh;height:100dvh;min-height:560px;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  gap:clamp(8px,1.6vh,18px);padding:clamp(14px,2.2vw,28px) clamp(16px,3vw,48px) clamp(12px,1.6vh,18px)}
+.top{display:flex;align-items:center;gap:clamp(14px,1.8vw,24px)}
+.crest{flex:none;width:clamp(96px,10vw,150px);height:auto;filter:drop-shadow(0 6px 12px rgb(0 0 0 / .5))}
+.crest text{font-family:var(--display);font-weight:700}
+.welcome{min-width:0}
+.inst{margin:0 0 6px;font-family:var(--display);font-weight:500;font-size:clamp(.85rem,1vw,1rem);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.inst b{font-weight:700;color:var(--accent);letter-spacing:.26em}
+.welcome h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,4.2vw,3.6rem);letter-spacing:.07em;text-transform:uppercase;line-height:1.1;
+  text-shadow:3px 3px 0 rgb(227 179 74 / .4);text-wrap:balance}
+.lede{margin:10px 0 0;max-width:60rem;color:var(--muted);font-size:clamp(1.05rem,1.5vw,1.35rem);line-height:1.45}
+.stands{margin:8px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(1rem,1.6vw,1.4rem);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.stands b{font-weight:700;color:var(--accent)}
+
+.stage{position:relative;min-height:0;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none}
+#view.drag{cursor:grabbing}
+#view:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:16px}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;font:600 .74rem var(--display);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink);white-space:nowrap;opacity:0;will-change:transform,opacity}
+.lab span{padding:3px 9px;border-radius:999px;background:rgb(13 18 22 / .85);border:1px solid rgb(227 179 74 / .6)}
+.lab i{width:1px;height:20px;background:rgb(227 179 74 / .75)}
+.lab b{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgb(227 179 74 / .8)}
+.lab.dn{flex-direction:column-reverse}
+.enter{position:absolute;right:clamp(8px,3%,48px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:16px;padding:22px 40px;border-radius:999px;
+  background:var(--accent);color:var(--accent-ink);font:700 1.35rem var(--display);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  box-shadow:0 4px 0 #000,0 0 36px rgb(227 179 74 / .35);animation:glow 2.6s ease-in-out infinite}
+.enter:hover{filter:brightness(1.1)}
+.enter:active{transform:translateY(calc(-50% + 2px));box-shadow:0 2px 0 #000}
+.enter svg{width:16px;height:16px;fill:currentColor}
+@keyframes glow{50%{box-shadow:0 4px 0 #000,0 0 60px rgb(227 179 74 / .65)}}
+.hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);margin:0;font:600 .72rem var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);white-space:nowrap;pointer-events:none}
+.fallback{position:absolute;inset:0;display:none;place-items:center;margin:0;color:var(--muted);font-family:var(--display)}
+.foot{margin:0;color:var(--muted);font-size:.82rem;text-align:center}
+@media (max-width:1040px){
+  .enter{top:auto;bottom:24px;right:50%;transform:translateX(50%);padding:18px 34px;font-size:1.15rem}
+  .enter:active{transform:translate(50%,2px)}
+}
+@media (max-width:720px){
+  .wrap{height:auto;min-height:100vh;min-height:100dvh}
+  .top{align-items:flex-start}
+  .stage{min-height:max(430px,62vh)}
+  .lab{font-size:.6rem;letter-spacing:.04em}
+  .lab span{padding:2px 6px}
+  .lab i{height:12px}
+}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}}
+</style>
+</head><body>
+<div class="bg" aria-hidden="true"></div>
+<div class="wrap">
   <header class="top">
-    <!-- school-style crest: shield, trajectory arc over an open book, ASPC-GW banner; welcome text beside it -->
     <svg class="crest" viewBox="0 0 120 140" role="img" aria-label="ASPC-GW crest">
       <path d="M60 4 112 17v47c0 37-24 61-52 72C32 125 8 101 8 64V17z" fill="#18222a" stroke="#e3b34a" stroke-width="4" stroke-linejoin="round"/>
       <path d="M60 12 104 23v41c0 31-20 52-44 62-24-10-44-31-44-62V23z" fill="none" stroke="#e3b34a" stroke-width="1" opacity=".45"/>
@@ -6040,92 +6388,218 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);over
     <div class="welcome">
       <p class="inst"><b>ASPC-GW</b> · GW University</p>
       <h1>Welcome to ATLAS</h1>
-      <p class="lede">An academic space for our engineers to explore, learn and experiment with public information. Choose an app to begin.</p>
+      <p class="stands"><b>A</b>nalysis, <b>T</b>echnology, <b>L</b>earning and <b>A</b>wareness <b>S</b>uite</p>
+      <p class="lede">An academic space for our engineers to explore, learn and experiment with AI tools relevant to the Guided Weapons domain. Open ATLAS to enter the world of GW.</p>
     </div>
   </header>
 
-  <nav class="apps" aria-label="Apps">
-    <a class="card hero" href="/battle-lab">
-      <!-- illustration: map grid, hexes, two abstract landmasses, a red and a blue ring with launcher tokens -->
-      <svg class="art" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <pattern id="hx" width="36" height="20.78" patternUnits="userSpaceOnUse">
-            <path d="M0,10.39 L6,0 L18,0 L24,10.39 L18,20.78 L6,20.78 Z M24,10.39 L36,10.39" fill="none" stroke="rgb(160 200 160 / .09)"/>
-          </pattern>
-          <pattern id="gr" width="80" height="80" patternUnits="userSpaceOnUse">
-            <path d="M80 0H0V80" fill="none" stroke="rgb(150 185 150 / .16)"/>
-          </pattern>
-        </defs>
-        <rect width="1200" height="500" fill="#142029"/>
-        <path d="M520 70c80-30 190-20 260 20s150 10 220 40 140 90 120 160-110 70-170 60-90 60-160 50-100-70-170-80-140 10-150-60 0-160 50-190z" fill="#2e3829" stroke="#5f6d55" stroke-width="2"/>
-        <path d="M640 380c40-20 100-10 130 20s10 70-40 80-110-10-120-40 0-50 30-60z" fill="#2e3829" stroke="#5f6d55" stroke-width="2"/>
-        <rect width="1200" height="500" fill="url(#gr)"/>
-        <rect width="1200" height="500" fill="url(#hx)"/>
-        <line x1="0" y1="320" x2="1200" y2="320" stroke="rgb(227 179 74 / .4)" stroke-dasharray="10 8"/>
-        <circle cx="820" cy="210" r="165" fill="rgb(224 72 60 / .14)" stroke="rgb(240 96 80 / .85)" stroke-width="2.5" stroke-dasharray="12 8"/>
-        <circle cx="1010" cy="290" r="95" fill="rgb(80 140 240 / .14)" stroke="rgb(120 170 255 / .85)" stroke-width="2.5" stroke-dasharray="12 8"/>
-        <g transform="translate(803 196)"><rect x="0" y="6" width="30" height="8" rx="1.5" fill="#cbbd92" stroke="#000" stroke-width="1.5"/><rect x="2" y="-4" width="24" height="8" rx="1.5" fill="#9a8d63" stroke="#000" stroke-width="1.5" transform="rotate(-14 2 4)"/><circle cx="17" cy="23" r="3.5" fill="#f06050"/></g>
-        <g transform="translate(995 278)"><rect x="0" y="6" width="30" height="8" rx="1.5" fill="#cbbd92" stroke="#000" stroke-width="1.5"/><path d="M4 6a11 11 0 0 1 22 0" fill="#9a8d63" stroke="#000" stroke-width="1.5"/><circle cx="15" cy="23" r="3.5" fill="#78aaff"/></g>
-      </svg>
-      <span class="art-fade" aria-hidden="true"></span>
-      <span class="txt">
-        <span class="tag">Featured · Main app</span>
-        <span class="name">Battle Lab</span>
-        <span class="desc">Choose strike and defence systems, place their launchers on a world map and compare their published reach.</span>
-        <span class="go">Play <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
-      </span>
-    </a>
+  <main class="stage" id="stage">
+    <canvas id="view" tabindex="0" aria-label="3D cutaway model of a generic cruise missile. Drag left or right, or use the arrow keys, to spin it."></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <p class="fallback" id="fallback">The 3D model needs WebGL, which this browser has turned off.</p>
+    <a class="enter" href="/apps">Open ATLAS <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></a>
+  </main>
 
-    <a class="card small" href="/trends">
-      <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="7" y="40" width="10" height="18" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/>
-        <rect x="22" y="30" width="10" height="28" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/>
-        <rect x="37" y="20" width="10" height="38" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/>
-        <polyline points="8,30 23,21 38,25 55,8" fill="none" stroke="#e3b34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="55" cy="8" r="4.5" fill="#e3b34a"/>
-      </svg>
-      <span class="txt">
-        <span class="tag">Daily</span>
-        <span class="name">Top 10 News</span>
-        <span class="desc">The 10 latest top stories for each topic, each with a photo and a short summary.</span>
-        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
-      </span>
-    </a>
-
-    <a class="card small" href="/research">
-      <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="26" cy="26" r="16" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/>
-        <path d="M17 24a10 10 0 0 1 9-9" fill="none" stroke="#e3b34a" stroke-width="3" stroke-linecap="round"/>
-        <line x1="38" y1="38" x2="56" y2="56" stroke="#cbbd92" stroke-width="6" stroke-linecap="round"/>
-        <circle cx="26" cy="26" r="4" fill="#e3b34a"/>
-      </svg>
-      <span class="txt">
-        <span class="tag">Tool</span>
-        <span class="name">Market Research</span>
-        <span class="desc">Find the published systems closest to your technical parameters.</span>
-        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
-      </span>
-    </a>
-
-    <a class="card small" href="/standards">
-      <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="8" y="12" width="14" height="44" rx="2" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.2"/>
-        <rect x="25" y="8" width="14" height="48" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2.2"/>
-        <rect x="42" y="16" width="14" height="40" rx="2" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.2" transform="rotate(8 49 36)"/>
-        <line x1="11" y1="22" x2="19" y2="22" stroke="#e3b34a" stroke-width="2.4" stroke-linecap="round"/>
-        <line x1="28" y1="18" x2="36" y2="18" stroke="#e3b34a" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-      <span class="txt">
-        <span class="tag">Reference</span>
-        <span class="name">Standards Library</span>
-        <span class="desc">Free military and space standards, with team notes.</span>
-        <span class="go">Enter <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></span>
-      </span>
-    </a>
-  </nav>
-
-  <p class="foot">For learning and discussion. Built from public information only.</p>
+  <p class="foot">Generic illustrative layout, not any real missile. For learning and discussion. Built from public information only.</p>
 </div>
+<script>setTimeout(function () { if (!window.__atlas3d) document.getElementById('fallback').style.display = 'grid'; }, 8000);</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const stage = document.getElementById('stage'), canvas = document.getElementById('view'), labelsEl = document.getElementById('labels');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { document.getElementById('fallback').style.display = 'grid'; throw e; }
+window.__atlas3d = true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1408, 0.9));
+const key = new THREE.DirectionalLight(0xfff1d6, 2.4); key.position.set(6, 9, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0x78aaff, 1.4); rim.position.set(-8, 3, -6); scene.add(rim);
+const under = new THREE.DirectionalLight(0xe3b34a, 0.5); under.position.set(0, -6, 4); scene.add(under);
+
+const spin = new THREE.Group(); scene.add(spin);          // turntable: only ever rotates about the vertical axis
+const M = new THREE.Group(); M.position.x = 0.45; spin.add(M);  // missile, nose toward +x, centred on the spin axis
+
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const mat = {
+  skin: std({ color: 0x8f9ba1, metalness: 0.55, roughness: 0.38, side: THREE.DoubleSide }),
+  boost: std({ color: 0x6f7a62, metalness: 0.35, roughness: 0.55, side: THREE.DoubleSide }),
+  ghost: std({ color: 0xa9c4d2, metalness: 0.2, roughness: 0.2, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }),
+  frame: std({ color: 0xe3b34a, metalness: 0.75, roughness: 0.3 }),
+  dark: std({ color: 0x262d33, metalness: 0.4, roughness: 0.55 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfe3ff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.3, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
+  lens: std({ color: 0x1b3550, metalness: 0.2, roughness: 0.1, emissive: 0x1d6fd0, emissiveIntensity: 0.6 }),
+  pcb: std({ color: 0x2f7d4a, roughness: 0.6 }),
+  chip: std({ color: 0x101316, roughness: 0.5 }),
+  imu: std({ color: 0xcbbd92, metalness: 0.7, roughness: 0.3 }),
+  warhead: std({ color: 0x55633a, metalness: 0.3, roughness: 0.6 }),
+  fuel: std({ color: 0x3f6fa8, metalness: 0.35, roughness: 0.35 }),
+  duct: std({ color: 0xd8c38a, metalness: 0.6, roughness: 0.35, side: THREE.DoubleSide }),
+  engine: std({ color: 0x737b80, metalness: 0.85, roughness: 0.28 }),
+  hot: std({ color: 0xff7a2a, emissive: 0xff5a10, emissiveIntensity: 1.3, roughness: 0.5 }),
+  grain: std({ color: 0xb79a66, roughness: 0.9 }),
+  black: std({ color: 0x0b0e11, roughness: 0.9, side: THREE.DoubleSide }),
+};
+
+// Axial parts are built along +y (three.js default) and turned so +y points to the nose (+x).
+function axial(geo, material, x) { const m = new THREE.Mesh(geo, material); m.rotation.z = -Math.PI / 2; m.position.x = x; M.add(m); return m; }
+const cyl = (rFront, rBack, len, x, material, open) => axial(new THREE.CylinderGeometry(rFront, rBack, len, 40, 1, !!open), material, x);
+const box = (sx, sy, sz, x, y, z, material) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material); m.position.set(x, y, z); M.add(m); return m; };
+
+const R = 0.42, RB = 0.47;
+// Skin: the -z half is solid, the +z half is a see-through skeleton of frames and stringers.
+function shell(points, material, half) {
+  const pts = points.map(([r, x]) => new THREE.Vector2(r, x));
+  return axial(new THREE.LatheGeometry(pts, 48, half === 'solid' ? Math.PI / 2 : -Math.PI / 2, Math.PI), material, 0);
+}
+const bodyPts = [[0.3, -3.62], [R, -3.1], [R, 4.58]], boostPts = [[0.34, -3.66], [RB, -3.88], [RB, -5.58], [0.38, -5.74]];
+shell(bodyPts, mat.skin, 'solid'); shell(bodyPts, mat.ghost, 'cut');
+shell(boostPts, mat.boost, 'solid'); shell(boostPts, mat.ghost, 'cut');
+function frames(r, x0, x1, step) {
+  for (let x = x0; x <= x1 + 1e-6; x += step) { const t = new THREE.Mesh(new THREE.TorusGeometry(r - 0.03, 0.016, 6, 48), mat.frame); t.rotation.y = Math.PI / 2; t.position.x = x; M.add(t); }
+  [-90, -60, -30, 0, 30, 60, 90].forEach((deg) => {          // stringers on the open side; the +-90 ones trace the cut edge
+    const a = deg * Math.PI / 180, s = cyl(Math.abs(deg) === 90 ? 0.022 : 0.012, Math.abs(deg) === 90 ? 0.022 : 0.012, x1 - x0, (x0 + x1) / 2, mat.frame);
+    s.position.y = r * Math.sin(a) - 0.0; s.position.z = r * Math.cos(a);
+  });
+}
+frames(R, -3.05, 4.55, 0.55); frames(RB, -5.55, -3.9, 0.42);
+
+// EO seeker: glass dome, gimballed optics, seeker electronics
+const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat.glass);
+dome.rotation.z = -Math.PI / 2; dome.position.x = 4.58; M.add(dome);
+const gim = new THREE.Group(); gim.position.x = 4.66; M.add(gim);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 8, 40), mat.frame); ring.rotation.y = Math.PI / 2; gim.add(ring);
+const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.14, 32), mat.lens); lens.rotation.z = -Math.PI / 2; gim.add(lens);
+gim.rotation.z = 0.18; gim.rotation.y = 0.12;
+cyl(0.3, 0.32, 0.38, 4.34, mat.dark);
+// Guidance computer: stacked boards and an inertial measurement unit
+box(0.22, 0.22, 0.22, 3.3, 0, 0, mat.imu);
+[3.5, 3.66, 3.82, 3.98].forEach((x) => { box(0.03, 0.56, 0.5, x, 0, 0, mat.pcb); box(0.04, 0.12, 0.14, x + 0.03, 0.08, 0.1, mat.chip); box(0.04, 0.08, 0.1, x + 0.03, -0.12, -0.05, mat.chip); });
+// Warhead / payload bay
+cyl(0.36, 0.36, 1.4, 2.38, mat.warhead); cyl(0.37, 0.37, 0.08, 2.9, mat.dark); cyl(0.37, 0.37, 0.08, 1.86, mat.dark);
+// Fuel tank
+axial(new THREE.CapsuleGeometry(0.35, 1.55, 8, 32), mat.fuel, 0.32);
+// Bulkheads between bays
+[4.14, 3.16, 1.6, -0.86, -2.14].forEach((x) => cyl(R - 0.015, R - 0.015, 0.03, x, mat.frame));
+// S-duct: belly inlet that snakes up to the engine face
+box(0.72, 0.15, 0.38, -1.27, -R - 0.03, 0, mat.skin); box(0.02, 0.11, 0.3, -0.9, -R - 0.03, 0, mat.black);
+const sCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.92, -0.47, 0), new THREE.Vector3(-1.25, -0.45, 0), new THREE.Vector3(-1.6, -0.3, 0), new THREE.Vector3(-1.9, -0.08, 0), new THREE.Vector3(-2.2, 0, 0)]);
+const duct = new THREE.Mesh(new THREE.TubeGeometry(sCurve, 48, 0.12, 20, false), mat.duct); M.add(duct);
+// Turbojet: compressor stages, glowing combustor, turbine, nozzle
+cyl(0.3, 0.3, 0.42, -2.42, mat.engine, true);
+[-2.26, -2.34, -2.42, -2.5, -2.58].forEach((x, i) => cyl(0.27 - i * 0.012, 0.27 - i * 0.012, 0.025, x, mat.engine));
+cyl(0.1, 0.1, 1.2, -2.85, mat.engine);
+const comb = cyl(0.28, 0.28, 0.42, -2.88, mat.hot, true);
+[-3.15, -3.22].forEach((x) => cyl(0.26, 0.26, 0.03, x, mat.engine));
+cyl(0.27, 0.2, 0.36, -3.44, mat.dark, true);
+// Fin actuators
+[45, 135, 225, 315].forEach((deg) => { const a = deg * Math.PI / 180; box(0.16, 0.08, 0.08, -2.98, 0.33 * Math.sin(a), 0.33 * Math.cos(a), mat.imu); });
+
+// Wings (high-mounted, swept) and tail fins in an X layout
+function plate(points, thick, material) {
+  const s = new THREE.Shape(); points.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }); g.translate(0, 0, -thick / 2); return new THREE.Mesh(g, material);
+}
+[1, -1].forEach((side) => {
+  const w = plate([[0.95, 0], [0.35, 2.35 * side], [0.02, 2.35 * side], [-0.25, 0]], 0.045, mat.skin);
+  w.rotation.x = Math.PI / 2; w.position.y = R * 0.82; M.add(w);
+});
+function fins(x0, rootR, span, angles, material) {
+  angles.forEach((deg) => {
+    const pivot = new THREE.Group(); pivot.rotation.x = deg * Math.PI / 180; M.add(pivot);
+    const f = plate([[x0, 0], [x0 - 0.45, span], [x0 - 0.7, span], [x0 - 0.7, 0]], 0.035, material); f.position.y = rootR - 0.02; pivot.add(f);
+  });
+}
+fins(-2.58, R, 0.55, [45, 135, 225, 315], mat.skin);
+fins(-5.0, RB, 0.45, [0, 90, 180, 270], mat.boost);
+// Solid rocket booster: propellant grain, interstage ring, nozzle
+cyl(0.43, 0.43, 1.55, -4.72, mat.grain);
+cyl(0.4, 0.4, 0.06, -3.68, mat.frame);
+cyl(0.22, 0.34, 0.34, -5.9, mat.dark, true);
+
+// Floor: soft shadow and a gold turntable ring
+const sh = document.createElement('canvas'); sh.width = sh.height = 128;
+const sx = sh.getContext('2d'), gr = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
+gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
+const floorY = -1.55;
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(13, 4.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = floorY; spin.add(shadow);
+[[6.2, 0.35], [6.6, 0.15]].forEach(([r, o]) => {
+  const ringM = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.03, 160), new THREE.MeshBasicMaterial({ color: 0xe3b34a, transparent: true, opacity: o, side: THREE.DoubleSide }));
+  ringM.rotation.x = -Math.PI / 2; ringM.position.y = floorY; scene.add(ringM);
+});
+
+// Labels for the cut-away side (fade out when the solid side faces you)
+const LABELS = [
+  ['EO seeker', [4.66, 0.1, 0.22], 'up'], ['Guidance & IMU', [3.65, -0.12, 0.28], 'dn'], ['Warhead', [2.38, 0.2, 0.3], 'up'],
+  ['Fuel tank', [0.32, -0.15, 0.32], 'dn'], ['S-duct intake', [-1.6, -0.3, 0.1], 'dn'], ['Turbojet', [-2.88, 0.18, 0.25], 'up'],
+  ['Solid booster', [-4.72, -0.2, 0.38], 'dn'],
+].map(([text, p, dir]) => {
+  const el = document.createElement('div'); el.className = 'lab' + (dir === 'dn' ? ' dn' : '');
+  const t = document.createElement('span'); t.textContent = text; el.append(t, document.createElement('i'), document.createElement('b'));
+  labelsEl.appendChild(el); return { el, p: new THREE.Vector3(p[0], p[1], p[2]), dir, minor: text === 'Guidance & IMU' || text === 'S-duct intake' };
+});
+const cutNormal = new THREE.Vector3(0, 0, 1), tmp = new THREE.Vector3(), nW = new THREE.Vector3(), toCam = new THREE.Vector3();
+let W = 1, H = 1;
+function placeLabels() {
+  nW.copy(cutNormal).applyQuaternion(spin.quaternion);
+  toCam.copy(camera.position).normalize();
+  const face = nW.dot(toCam), op = Math.max(0, Math.min(1, (face - 0.2) / 0.35));
+  LABELS.forEach((L) => {
+    tmp.copy(L.p); M.localToWorld(tmp); tmp.project(camera);
+    const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
+    L.el.style.opacity = (L.minor && W < 560 ? 0 : op).toFixed(2);
+    L.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,' + (L.dir === 'dn' ? '-4px' : 'calc(-100% + 4px)') + ')';
+  });
+}
+
+function resize() {
+  W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight);
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  const wide = W > 980, t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const needW = wide ? 16.5 : W < 560 ? 11.2 : 13.2, needH = 4.6;
+  const d = Math.max(needW / (2 * t * camera.aspect), needH / (2 * t));
+  const tx = wide ? 1.7 : 0, ty = wide ? -0.1 : -0.75;   // wide: missile sits left of the Enter button; phone: room for the button below
+  camera.position.set(tx, d * 0.3, d);
+  camera.lookAt(tx, ty, 0);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+// Spin: drag (mouse or touch) or arrow keys turn the model left/right only; it idles in a slow spin.
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dragging = false, lastX = 0, vel = 0, idleAfter = 0;
+spin.rotation.y = 0.45;
+canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ } canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', (e) => { if (!dragging) return; const d = (e.clientX - lastX) * 0.009; lastX = e.clientX; spin.rotation.y += d; vel = d; });
+const release = () => { if (!dragging) return; dragging = false; canvas.classList.remove('drag'); idleAfter = performance.now() + 2500; };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => canvas.addEventListener(ev, release));
+canvas.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); vel = (e.key === 'ArrowLeft' ? -1 : 1) * 0.06; idleAfter = performance.now() + 2500; }
+});
+
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  if (!dragging) {
+    if (Math.abs(vel) > 1e-4) { spin.rotation.y += vel; vel *= 0.93; }
+    else if (!reduce && now > idleAfter) spin.rotation.y += 0.22 * dt;
+  }
+  mat.hot.emissiveIntensity = 1.15 + 0.25 * Math.sin(now / 110) + 0.1 * Math.sin(now / 37);
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
 </body></html>"""
 
 
@@ -6274,7 +6748,7 @@ h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,5v
 <div class="stage">
   <main class="page">
     <header>
-      <a class="back" href="/">&larr; Home</a>
+      <a class="back" href="/tools">&larr; Tools</a>
       <h1>Market Research</h1>
       <p class="lede">Enter the technical parameters you know. The tool compares them with published specifications of existing systems and lists the five closest.</p>
     </header>
@@ -6634,8 +7108,788 @@ loadOptions();
 </body></html>"""
 
 
+# ---- Simulators and GW University --------------------------------------------
+# Hub pages in the same dark command-map look as the other apps. Each simulator is a standalone folder
+# of static files next to app.py, served unchanged at /simulators/<slug>/.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+SIM_DIRS = {
+    "warhead-effects": os.path.join(_HERE, "blast_tool"),   # Warhead Effects Simulator
+    "rocket-plume": os.path.join(_HERE, "plume_tool"),      # Rocket Plume Thermal Analyst v29
+    "drone-power": os.path.join(_HERE, "drone_tool"),       # Drone Power Sizer
+}
+
+SIMULATORS = [  # "href": None marks a placeholder
+    {"name": "Warhead Effects Simulator", "tag": "Live", "href": "/simulators/warhead-effects/", "icon": "blast",
+     "desc": "Size a blast or fragmentation warhead, place it by a wall or plate, and watch the blast, fragments "
+             "and wall response, with an after-action report."},
+    {"name": "Rocket Plume Thermal Analyst", "tag": "Live", "href": "/simulators/rocket-plume/", "icon": "plume",
+     "desc": "Estimate how hot a flame deflector and the surrounding structure get when a rocket fires, with "
+             "S-point temperatures, a perspective setup view and a full report."},
+    {"name": "Drone Power Sizer", "tag": "Live", "href": "/simulators/drone-power/", "icon": "drone",
+     "desc": "Pick props, motors and battery for a multirotor and see weight, hover time, thrust margin and "
+             "throttle, with health checks, what-to-change tips and side-by-side design comparison."},
+    {"name": "Simulator 4", "tag": "Coming soon", "href": None, "icon": "gear",
+     "desc": "Placeholder for a future simulator."},
+]
+
+CLASSES = [  # each class gets its own page; lesson content is a placeholder for now
+    {"slug": "eo-seekers", "code": "GW 101", "name": "EO Seekers", "icon": "eye", "tag": "7 topics · 3D clips",
+     "desc": "How a camera in the nose turns light into a picture. Topic 1: what an EO seeker is, why it uses "
+             "light, and where it sits in a generic missile."},
+    {"slug": "radar", "code": "GW 102", "name": "Radar", "icon": "radar", "tag": "2 topics · 3D clips",
+     "desc": "How a radar sends out radio waves and listens for echoes to keep watch over sea and sky."},
+    {"slug": "hypersonics", "code": "GW 103", "name": "Hypersonics", "icon": "arrow", "tag": "7 topics · 3D clips",
+     "desc": "Flight above Mach 5: what it is, how it works and why it is different. Topics: the Mach number, "
+             "how fast Mach 5 really is, shock waves, the heat problem, surviving it, engines, flying in thin air, and its history and future."},
+]
+CLASS_BY_SLUG = {c["slug"]: c for c in CLASSES}
+COURSE_DIRS = {  # classes with real course content: a folder of static pages, served at /university/<slug>/
+    "hypersonics": os.path.join(_HERE, "courses", "hypersonics"),
+}
+
+SUB_ICONS = {
+    "blast": '<circle cx="32" cy="32" r="9" fill="#e3b34a"/><path d="M32 6v10M32 48v10M6 32h10M48 32h10M14 14l7 7M43 43l7 7M50 14l-7 7M21 43l-7 7" stroke="#cbbd92" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="none" stroke="#cbbd92" stroke-width="2" stroke-dasharray="4 4"/>',
+    "plume": '<rect x="8" y="10" width="14" height="26" rx="3" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/><path d="M15 36c-6 8-4 14 2 18 0-6 4-8 4-12 3 5 2 9 0 12 7-3 9-10 4-18z" fill="#e3b34a"/><path d="M6 58h40l12-14" fill="none" stroke="#cbbd92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    "drone": '<path d="M17 17l30 30M47 17L17 47" stroke="#cbbd92" stroke-width="3.2" stroke-linecap="round"/><rect x="25" y="25" width="14" height="14" rx="3" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/><circle cx="15" cy="15" r="10" fill="none" stroke="#e3b34a" stroke-width="2.4"/><circle cx="49" cy="15" r="10" fill="none" stroke="#e3b34a" stroke-width="2.4"/><circle cx="15" cy="49" r="10" fill="none" stroke="#e3b34a" stroke-width="2.4"/><circle cx="49" cy="49" r="10" fill="none" stroke="#e3b34a" stroke-width="2.4"/>',
+    "battle": '<rect x="4" y="8" width="56" height="48" rx="6" fill="#142029" stroke="#cbbd92" stroke-width="2.2"/><path d="M14 40c6-10 16-14 26-10s12-4 14-8" fill="none" stroke="#5f6d55" stroke-width="3"/><circle cx="24" cy="30" r="12" fill="rgb(224 72 60 / .18)" stroke="#f06050" stroke-width="2" stroke-dasharray="4 3"/><circle cx="44" cy="38" r="8" fill="rgb(80 140 240 / .18)" stroke="#78aaff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="24" cy="30" r="3" fill="#e3b34a"/>',
+    "news": '<rect x="7" y="40" width="10" height="18" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/><rect x="22" y="30" width="10" height="28" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/><rect x="37" y="20" width="10" height="38" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2"/><polyline points="8,30 23,21 38,25 55,8" fill="none" stroke="#e3b34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="55" cy="8" r="4.5" fill="#e3b34a"/>',
+    "search": '<circle cx="26" cy="26" r="16" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/><path d="M17 24a10 10 0 0 1 9-9" fill="none" stroke="#e3b34a" stroke-width="3" stroke-linecap="round"/><line x1="38" y1="38" x2="56" y2="56" stroke="#cbbd92" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="26" r="4" fill="#e3b34a"/>',
+    "books": '<rect x="8" y="12" width="14" height="44" rx="2" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.2"/><rect x="25" y="8" width="14" height="48" rx="2" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2.2"/><rect x="42" y="16" width="14" height="40" rx="2" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.2" transform="rotate(8 49 36)"/><line x1="11" y1="22" x2="19" y2="22" stroke="#e3b34a" stroke-width="2.4" stroke-linecap="round"/><line x1="28" y1="18" x2="36" y2="18" stroke="#e3b34a" stroke-width="2.4" stroke-linecap="round"/>',
+    "gear": '<circle cx="32" cy="32" r="10" fill="none" stroke="#cbbd92" stroke-width="3"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6" stroke="#4a5a3c" stroke-width="5" stroke-linecap="round"/>',
+    "eye": '<path d="M6 32c8-12 17-18 26-18s18 6 26 18c-8 12-17 18-26 18S14 44 6 32z" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/><circle cx="32" cy="32" r="8" fill="#e3b34a"/><circle cx="32" cy="32" r="3" fill="#1c1505"/>',
+    "arrow": '<path d="M8 40l30-8 8-20 6 26-18 16z" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 50l14-6M10 56l14-6" stroke="#e3b34a" stroke-width="2.6" stroke-linecap="round"/>',
+    "radar": '<path d="M8 50a30 30 0 0 1 48 0" fill="none" stroke="#cbbd92" stroke-width="2.4"/><path d="M16 50a20 20 0 0 1 32 0" fill="none" stroke="#cbbd92" stroke-width="2" opacity=".6"/><rect x="14" y="18" width="36" height="8" rx="2" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4"/><path d="M32 26v24" stroke="#cbbd92" stroke-width="3"/><path d="M40 14q6 8 0 16M46 10q9 12 0 24" fill="none" stroke="#e3b34a" stroke-width="2.4" stroke-linecap="round"/>',
+    "book": '<path d="M32 18c-8-5-18-6-24-4v34c6-2 16-1 24 4 8-5 18-6 24-4V14c-6-2-16-1-24 4zM32 18v34" fill="#1f2a32" stroke="#cbbd92" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 24h12M14 30h12M38 24h12" stroke="#e3b34a" stroke-width="2.2" stroke-linecap="round"/>',
+    "cap": '<path d="M4 24l28-12 28 12-28 12z" fill="#4a5a3c" stroke="#cbbd92" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 30v12c8 6 24 6 32 0V30" fill="none" stroke="#cbbd92" stroke-width="2.4"/><path d="M56 26v14" stroke="#e3b34a" stroke-width="2.6" stroke-linecap="round"/><circle cx="56" cy="42" r="3" fill="#e3b34a"/>',
+}
+
+SUB_CSS = r"""
+:root{color-scheme:dark;--bg:#0d1216;--ink:#d9e2d6;--muted:#8e9c93;--line:#34434b;--panel:#151e25;--field:#0f161b;
+  --accent:#e3b34a;--accent-ink:#1c1505;
+  --display:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --body:"Zilla Slab","Archer","Rockwell",Georgia,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overflow-x:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(ellipse at 50% 45%,transparent 45%,rgb(0 0 0 / .6)),
+  radial-gradient(50% 40% at 85% 0%,rgb(227 179 74 / .09),transparent 70%),
+  linear-gradient(rgb(150 185 150 / .06) 1px,transparent 1px) 0 0 / 64px 64px,
+  linear-gradient(90deg,rgb(150 185 150 / .06) 1px,transparent 1px) 0 0 / 64px 64px,
+  var(--bg)}
+.stage{position:relative;z-index:1;padding:clamp(16px,2.4vw,32px) clamp(16px,3vw,48px) 48px}
+.page{max-width:80rem;margin:0 auto;min-width:0}
+.back{display:inline-block;margin-bottom:6px;color:var(--muted);font-family:var(--display);font-weight:500;font-size:.92rem;letter-spacing:.06em;text-decoration:none}
+.back:hover{color:var(--ink);text-decoration:underline}
+.kicker{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.12em;text-transform:uppercase;line-height:1.1;
+  text-shadow:3px 3px 0 rgb(227 179 74 / .4);overflow-wrap:anywhere}
+.lede{margin:10px 0 0;max-width:52rem;color:var(--muted);font-size:1.02rem;line-height:1.5}
+
+/* selectable cards (simulators, classes) */
+.picks{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:20px}
+.pick{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:16px;height:100%;min-height:190px;padding:20px;
+  border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#1b2630,#11181e);color:inherit;text-decoration:none;
+  box-shadow:0 14px 30px rgb(0 0 0 / .45);transition:transform .18s ease-out,border-color .18s,box-shadow .18s}
+a.pick:hover,a.pick:focus-visible{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 22px 40px rgb(0 0 0 / .55),0 0 36px rgb(227 179 74 / .16)}
+.pick.soon{opacity:.62}
+.pick svg{width:56px;height:56px}
+.ptxt{display:grid;justify-items:start;gap:6px;min-width:0}
+.tag{padding:3px 10px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);
+  font-family:var(--display);font-weight:700;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase}
+.soon .tag{border-color:var(--line);color:var(--muted)}
+.code{font-family:var(--display);font-weight:700;font-size:.8rem;letter-spacing:.16em;color:var(--muted)}
+.name{margin:2px 0 0;font-family:var(--display);font-weight:700;font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
+.desc{margin:0;color:var(--muted);font-size:.97rem;line-height:1.45}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);
+  font-family:var(--display);font-weight:700;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase}
+a.pick:hover .go,a.pick:focus-visible .go{background:var(--accent);color:var(--accent-ink)}
+.soon .go{border-color:var(--line);color:var(--muted)}
+
+/* class page */
+.sec{margin:28px 0 0;padding:18px clamp(14px,2vw,22px) 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.sec h2{margin:0 0 12px;font-family:var(--display);font-weight:700;font-size:.82rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:16px}
+.ph{display:grid;place-items:center;gap:8px;aspect-ratio:16/9;border:1px dashed var(--line);border-radius:12px;background:var(--field);color:var(--muted);
+  font-family:var(--display);font-weight:500;font-size:.9rem;letter-spacing:.06em;text-align:center;padding:12px}
+.ph svg{width:44px;height:44px;opacity:.7}
+.ph.fig{aspect-ratio:4/3}
+.notes{display:grid;gap:10px}
+.line{height:12px;border-radius:6px;background:linear-gradient(90deg,#1d2830,#24313a,#1d2830)}
+.note{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.foot{margin:28px 0 0;color:var(--muted);font-size:.86rem}
+@media (prefers-reduced-motion:reduce){.pick{transition:none}a.pick:hover,a.pick:focus-visible{transform:none}}
+"""
+
+SUB_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700'
+             '&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">')
+
+
+def _sub_page(title, body):
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<title>{html.escape(title)}</title>{SUB_FONTS}<style>{SUB_CSS}</style></head><body>'
+            '<div class="bg" aria-hidden="true"></div><main class="stage"><div class="page">'
+            f'{body}</div></main></body></html>')
+
+
+def _icon(key):
+    return f'<svg viewBox="0 0 64 64" aria-hidden="true">{SUB_ICONS[key]}</svg>'
+
+
+def _pick(name, desc, tag, href, icon, code=None, cta="Enter"):
+    e = html.escape
+    inner = (_icon(icon) + '<span class="ptxt">' + f'<span class="tag">{e(tag)}</span>'
+             + (f'<span class="code">{e(code)}</span>' if code else '')
+             + f'<span class="name">{e(name)}</span><span class="desc">{e(desc)}</span>'
+             + f'<span class="go">{e(cta if href else "Coming soon")}</span></span>')
+    if href:
+        return f'<li><a class="pick" href="{e(href)}">{inner}</a></li>'
+    return f'<li><div class="pick soon" aria-disabled="true">{inner}</div></li>'
+
+
+# Wargaming: Battle Lab first, then the simulators. Replaces the old Simulators hub (/simulators redirects here).
+WARGAMING_PAGE = _sub_page("Wargaming", (
+    '<a class="back" href="/apps">&larr; Apps</a>'
+    '<p class="kicker">ASPC-GW · Wargaming</p><h1>Wargaming</h1>'
+    '<p class="lede">Play out scenarios on the map or run a simulation. Each one is a screening tool built from published, open information and models.</p>'
+    '<ul class="picks">'
+    + _pick("Battle Lab", "Choose strike and defence systems, place their launchers on a world map and compare their "
+            "published reach.", "Featured", "/battle-lab", "battle", cta="Play")
+    + "".join(_pick(s["name"], s["desc"], s["tag"], s["href"], s["icon"], cta="Launch") for s in SIMULATORS) + '</ul>'
+    '<p class="foot">For learning and discussion. Results are indicative and not for design use.</p>'))
+
+# Tools: the everyday reference apps.
+TOOLS_PAGE = _sub_page("GW Dictionary", (
+    '<a class="back" href="/apps">&larr; Apps</a>'
+    '<p class="kicker">ASPC-GW · GW Dictionary</p><h1>GW Dictionary</h1>'
+    '<p class="lede">References and Guidelines for reference.</p>'
+    '<ul class="picks">'
+    + _pick("Top 10 News", "The 10 latest top stories for each topic, each with a photo and a short summary.", "Daily", "/trends", "news")
+    + _pick("Market Research", "Find the published systems closest to your technical parameters.", "Tool", "/research", "search")
+    + _pick("Standards Library", "Free military and space standards, with team notes.", "Reference", "/standards", "books")
+    + '</ul><p class="foot">Built from public information only.</p>'))
+
+# ---------- GW University: a workshop classroom where each table is one module (GW 101 top left) ----------
+_ROOM_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+               '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700'
+               '&family=Patrick+Hand&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">')
+
+_DESK_PROPS = {  # what sits on each table, by the class icon key
+    "eye": (  # EO seeker on a stand, and a laptop tracking a target
+        '<rect x="58" y="80" width="40" height="6" rx="2" fill="#2a3238"/><rect x="75" y="66" width="6" height="15" fill="#3a4650"/>'
+        '<circle cx="78" cy="52" r="18" fill="rgb(191 227 255 / .3)" stroke="#bfe3ff" stroke-width="1.6"/>'
+        '<circle cx="78" cy="52" r="11" fill="none" stroke="#e3b34a" stroke-width="2"/>'
+        '<circle class="pulse" cx="78" cy="52" r="5.5" fill="#3d8bff"/><circle cx="74" cy="47" r="3" fill="#fff" opacity=".7"/>'
+        '<path d="M136 88h58l8 5h-74z" fill="#3a4650"/><rect x="142" y="54" width="46" height="33" rx="2" fill="#0f1a22" stroke="#5b6870" stroke-width="1.5"/>'
+        '<path d="M165 58v25M146 70.5h38" stroke="rgb(143 196 106 / .45)" stroke-width="1"/>'
+        '<g class="track"><circle cx="165" cy="70.5" r="7" fill="none" stroke="#8fc46a" stroke-width="1.6"/><circle cx="165" cy="70.5" r="1.8" fill="#f06050"/></g>'),
+    "arrow": (  # hypersonic glider model on a stand with shock lines and a glowing nose
+        '<rect x="96" y="82" width="46" height="6" rx="2" fill="#2a3238"/><rect x="116" y="66" width="6" height="17" fill="#3a4650"/>'
+        '<path class="dash" d="M72 60l78-30M72 60l78 32" fill="none" stroke="#f06050" stroke-width="1.8" stroke-dasharray="5 4"/>'
+        '<path d="M72 60l84-13v22z" fill="#8f9ba1" stroke="#cbbd92" stroke-width="1.2"/>'
+        '<circle class="pulse" cx="74" cy="60" r="5" fill="#ffb347"/>'
+        '<rect x="164" y="74" width="26" height="14" rx="2" fill="#f4efe3"/><text x="177" y="84.5" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="8" fill="#c0392b">M5+</text>'),
+    "radar": (  # a small radar antenna turning on a stand, and a round radar screen with a sweep
+        '<rect x="60" y="82" width="38" height="6" rx="2" fill="#2a3238"/><rect x="76" y="62" width="6" height="21" fill="#3a4650"/>'
+        '<g transform="translate(79 58.5)"><g><rect x="-23" y="-4.5" width="46" height="9" rx="2" fill="#e9ece8" stroke="#cbbd92" stroke-width="1.2"/>'
+        '<path d="M-19 0h38" stroke="#3a4650" stroke-width="1" stroke-dasharray="2 2"/>'
+        '<animateTransform attributeName="transform" type="scale" values="1 1;0.15 1;1 1" keyTimes="0;0.5;1" dur="3s" repeatCount="indefinite"/></g></g>'
+        '<path d="M136 88h58l8 5h-74z" fill="#3a4650"/><rect x="142" y="50" width="46" height="37" rx="3" fill="#0f1a22" stroke="#5b6870" stroke-width="1.5"/>'
+        '<circle cx="165" cy="68.5" r="15" fill="#06140c" stroke="rgb(143 196 106 / .5)" stroke-width="1"/>'
+        '<circle cx="165" cy="68.5" r="8" fill="none" stroke="rgb(143 196 106 / .35)" stroke-width="1"/>'
+        '<g><path d="M165 68.5V53.5" stroke="#8fc46a" stroke-width="1.6"/>'
+        '<animateTransform attributeName="transform" type="rotate" from="0 165 68.5" to="360 165 68.5" dur="3s" repeatCount="indefinite"/></g>'
+        '<circle class="pulse" cx="171" cy="61" r="1.8" fill="#8fc46a"/><circle class="pulse" cx="158" cy="73" r="1.5" fill="#8fc46a"/>'),
+    "book": (  # books and a desk lamp
+        '<rect x="62" y="75" width="54" height="10" rx="2" fill="#3f6fa8"/><rect x="66" y="65" width="46" height="10" rx="2" fill="#c0392b"/>'
+        '<rect x="60" y="55" width="50" height="10" rx="2" fill="#4a5a3c"/>'
+        '<path d="M160 88h28" stroke="#3a4650" stroke-width="4" stroke-linecap="round"/><path d="M174 88l-8-28 16-12" stroke="#5a6670" stroke-width="3" fill="none"/>'
+        '<path d="M180 44l20 6-8 12z" fill="#e3b34a"/><circle class="pulse" cx="193" cy="58" r="4" fill="#ffe09a"/>'),
+    "soon": (  # a folded "soon" card
+        '<path d="M100 86l12-24h20l12 24z" fill="#f4efe3" opacity=".8"/>'
+        '<text x="122" y="81" text-anchor="middle" font-family="Jost, sans-serif" font-weight="700" font-size="9" letter-spacing="1.5" fill="#5a4a20">SOON</text>'),
+}
+
+
+def _desk_svg(prop):
+    stool = lambda x: (f'<g><rect x="{x - 9}" y="140" width="4" height="22" fill="#2f3a42"/><rect x="{x + 5}" y="140" width="4" height="22" fill="#2f3a42"/>'
+                       f'<ellipse cx="{x}" cy="139" rx="17" ry="6" fill="#3a4650"/><ellipse cx="{x}" cy="137.5" rx="15" ry="4" fill="#4a5862"/></g>')
+    return ('<svg class="desk-art" viewBox="0 0 240 170" aria-hidden="true">'
+            '<ellipse cx="120" cy="156" rx="112" ry="12" fill="rgb(0 0 0 / .38)"/>'
+            '<rect x="38" y="98" width="7" height="42" fill="#4a3620"/><rect x="195" y="98" width="7" height="42" fill="#4a3620"/>'
+            '<polygon points="34,70 206,70 230,100 10,100" fill="#9a7444"/><polygon points="34,70 206,70 208,73 32,73" fill="#b48a55"/>'
+            '<rect x="10" y="100" width="220" height="11" fill="#6b4c2c"/>'
+            '<rect x="16" y="111" width="9" height="42" fill="#5a4226"/><rect x="215" y="111" width="9" height="42" fill="#5a4226"/>'
+            + _DESK_PROPS.get(prop, _DESK_PROPS["book"]) + stool(64) + stool(176) + '</svg>')
+
+
+_ROOM_CSS = r"""
+:root{color-scheme:dark;--ink:#d9e2d6;--muted:#8e9c93;--line:#34434b;--accent:#e3b34a;--accent-ink:#1c1505;--wallH:300px;
+  --display:"Jost","Futura","Century Gothic",system-ui,sans-serif;--body:"Zilla Slab",Georgia,serif;--chalk:"Patrick Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);overflow-x:hidden;background-color:#3d2c1b;background-image:
+  linear-gradient(180deg,#1c2830 0,#16212a var(--wallH),#2a1f14 var(--wallH),#2a1f14 calc(var(--wallH) + 12px),transparent calc(var(--wallH) + 12px)),
+  linear-gradient(180deg,rgb(0 0 0 / .45) var(--wallH),rgb(0 0 0 / .1) calc(var(--wallH) + 160px),rgb(0 0 0 / .55) 100%),
+  repeating-linear-gradient(90deg,#3d2c1b 0 3px,#4b3622 3px 140px,#43301e 140px 143px,#523b25 143px 280px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+.wall{position:absolute;left:0;right:0;top:0;height:var(--wallH);pointer-events:none;overflow:hidden;
+  background:radial-gradient(circle,rgb(203 189 146 / .09) 1.4px,transparent 1.7px) 0 0/22px 22px}
+.lamp{position:absolute;top:0;width:2px;height:30px;background:#5a6670}
+.lamp::after{content:"";position:absolute;left:50%;top:28px;transform:translateX(-50%);width:46px;height:13px;border-radius:0 0 23px 23px;background:#3a4650;
+  box-shadow:0 12px 70px 34px rgb(255 226 160 / .13);animation:hum 6s ease-in-out infinite}
+@keyframes hum{50%{box-shadow:0 12px 70px 30px rgb(255 226 160 / .09)}}
+.win{position:absolute;top:70px;width:120px;height:150px;border:8px solid #4a3620;border-radius:4px;
+  background:linear-gradient(transparent 46%,#4a3620 46% 54%,transparent 54%),linear-gradient(90deg,transparent 46%,#4a3620 46% 54%,transparent 54%),
+  radial-gradient(circle at 70% 30%,#f4efe3 0 6px,transparent 7px),linear-gradient(#0b1a2a,#24384a)}
+.win.l{left:4%}.win.r{right:4%}
+.back{position:absolute;z-index:2;left:clamp(14px,3vw,40px);top:16px;color:var(--muted);font:500 .92rem var(--display);letter-spacing:.06em;text-decoration:none}
+.back:hover{color:var(--ink);text-decoration:underline}
+.head{position:relative;z-index:1;height:var(--wallH);display:grid;place-items:center;padding:40px 16px 18px}
+.board{position:relative;width:min(40rem,100%);padding:16px 26px 18px;background:#1f3326;border:10px solid #6b4c2c;border-radius:6px;text-align:center;
+  box-shadow:inset 0 0 44px rgb(0 0 0 / .55),0 16px 30px rgb(0 0 0 / .5)}
+.board::after{content:"";position:absolute;left:8%;right:8%;bottom:-18px;height:8px;border-radius:2px;background:#5a4226}
+.board h1{margin:0;font:400 clamp(2rem,5vw,3rem)/1.1 var(--chalk);letter-spacing:.05em;color:#f1f4ee;text-shadow:0 0 1px #fff,0 0 10px rgb(255 255 255 / .25)}
+.board p{margin:4px 0 0;font:400 clamp(1rem,2.2vw,1.2rem)/1.3 var(--chalk);color:rgb(241 244 238 / .78)}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.room{position:relative;z-index:1;max-width:76rem;margin:0 auto;padding:44px clamp(14px,3vw,40px) 40px}
+.tables{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px clamp(18px,3.5vw,56px)}
+.desk>a,.desk>div{position:relative;display:block;padding-top:58px;color:inherit;text-decoration:none;border-radius:18px}
+.desk-art{display:block;width:100%;height:auto;transition:transform .25s ease-out,filter .25s}
+.desk>a:hover .desk-art,.desk>a:focus-visible .desk-art{transform:translateY(-6px);filter:drop-shadow(0 0 20px rgb(227 179 74 / .4))}
+.tag{position:absolute;z-index:2;left:50%;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 16px 8px;border-radius:12px;
+  background:#121a20;border:1.5px solid var(--accent);box-shadow:0 8px 18px rgb(0 0 0 / .45);white-space:nowrap;transform:translateX(-50%);animation:bob 3s ease-in-out infinite;transition:background .2s,color .2s}
+.tag::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:translateX(-50%) rotate(45deg)}
+.tag b{font:700 .72rem var(--display);letter-spacing:.2em;color:var(--accent)}
+.tag span{font:700 1rem var(--display);letter-spacing:.08em;text-transform:uppercase}
+@keyframes bob{50%{transform:translate(-50%,-7px)}}
+.desk:nth-child(3n+2) .tag{animation-delay:-1s}.desk:nth-child(3n) .tag{animation-delay:-2s}
+.desk>a:hover .tag,.desk>a:focus-visible .tag{background:var(--accent);color:var(--accent-ink)}
+.desk>a:hover .tag b,.desk>a:focus-visible .tag b{color:var(--accent-ink)}
+.desk.soon{opacity:.5}.desk.soon .tag{border-color:var(--line)}.desk.soon .tag::after{border-color:var(--line)}.desk.soon .tag b{color:var(--muted)}
+.art .pulse,.desk-art .pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.desk-art .track{animation:track 4s ease-in-out infinite}
+@keyframes track{25%{transform:translate(9px,-6px)}50%{transform:translate(-8px,5px)}75%{transform:translate(5px,8px)}}
+.desk-art .dash{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.foot{position:relative;z-index:1;margin:0;padding:0 16px 22px;text-align:center;color:var(--muted);font-size:.84rem}
+@media (min-width:900px){.desk:nth-child(-n+3){transform:scale(.9);transform-origin:50% 100%}}
+@media (max-width:899px){.tables{grid-template-columns:repeat(2,minmax(0,1fr))}.win{display:none}}
+@media (max-width:560px){:root{--wallH:250px}.tables{grid-template-columns:minmax(0,1fr);gap:50px}.desk>a,.desk>div{max-width:22rem;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.tag,.lamp::after,.desk-art *{animation:none!important}.desk-art{transition:none}}
+"""
+
+
+def _university_page():
+    e = html.escape
+    desks = []
+    n = max(6, -(-len(CLASSES) // 3) * 3)  # fill whole rows of three
+    for i in range(n):
+        if i < len(CLASSES):
+            c = CLASSES[i]
+            soon = c["slug"] == "class-tba"
+            label = f'<span class="tag"><b>{e(c["code"])}</b><span>{e("Coming soon" if soon else c["name"])}</span></span>'
+            art = _desk_svg("soon" if soon else c["icon"])
+            if soon:
+                desks.append(f'<li class="desk soon"><div aria-disabled="true">{label}{art}</div></li>')
+            else:
+                desks.append(f'<li class="desk"><a href="/university/{e(c["slug"])}" aria-label="{e(c["code"] + " " + c["name"])}">{label}{art}</a></li>')
+        else:
+            label = f'<span class="tag"><b>GW {101 + i}</b><span>Coming soon</span></span>'
+            desks.append(f'<li class="desk soon"><div aria-disabled="true">{label}{_desk_svg("soon")}</div></li>')
+    doodles = ('<svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">'
+               '<path d="M12 80q14-22 28 0t28 0 28 0" fill="none" stroke="rgb(241 244 238 / .22)" stroke-width="2"/>'
+               '<path d="M340 76l40-14v28z" fill="none" stroke="rgb(241 244 238 / .22)" stroke-width="2"/>'
+               '<path d="M340 76l36-30M340 76l36 34" fill="none" stroke="rgb(241 244 238 / .14)" stroke-width="1.5" stroke-dasharray="4 4"/></svg>')
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<title>GW University</title>{_ROOM_FONTS}<style>{_ROOM_CSS}</style></head><body>'
+            '<div class="wall" aria-hidden="true"><span class="win l"></span><span class="win r"></span>'
+            '<span class="lamp" style="left:20%"></span><span class="lamp" style="left:50%"></span><span class="lamp" style="left:80%"></span></div>'
+            '<a class="back" href="/apps">&larr; Apps</a>'
+            f'<header class="head"><div class="board">{doodles}<h1>GW University</h1><p>Engineering workshop · pick a table to start a module</p></div></header>'
+            '<main class="room"><ul class="tables">' + "".join(desks) + '</ul></main>'
+            '<p class="foot">Built from public information only.</p></body></html>')
+
+
+UNIVERSITY_PAGE = _university_page()
+
+# ---------- lesson page: a sheet of ruled notebook paper ----------
+_PAPER_CSS = r"""
+:root{--display:"Jost","Futura",system-ui,sans-serif;--body:"Zilla Slab",Georgia,serif;--hand:"Patrick Hand","Comic Sans MS",cursive;--m:clamp(36px,6vw,72px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fdfbf4;color:#1f2a35;font-family:var(--body)}
+:focus-visible{outline:2px solid #3f6fa8;outline-offset:3px}
+.paper{position:relative;margin:0;min-height:100vh;padding:30px clamp(16px,5vw,64px) 64px calc(var(--m) + 18px);
+  background:linear-gradient(90deg,transparent calc(var(--m) - 1px),#e58b8b calc(var(--m) - 1px),#e58b8b calc(var(--m) + 1px),transparent calc(var(--m) + 1px)),
+    repeating-linear-gradient(180deg,transparent 0 31px,#bcd3e6 31px 32px) 0 62px/100% 32px,#fdfbf4;
+  background-repeat:no-repeat,repeat-y,no-repeat;
+  box-shadow:inset 0 0 80px rgb(160 140 90 / .1)}
+.paper>*{max-width:64rem}
+.back{display:inline-block;font:700 1.05rem/32px var(--display);color:#3f6fa8;text-decoration:none}
+.back:hover{text-decoration:underline}
+.kicker{margin:0;font:800 1rem/32px var(--display);letter-spacing:.2em;text-transform:uppercase;color:#c0392b}
+h1{margin:0 0 8px;font:800 clamp(2.4rem,7vw,3.8rem)/1.1 var(--display);color:#1f3a5a}
+.lede{margin:0;font-size:1.15rem;font-weight:600;line-height:32px}
+h2{margin:32px 0 0;font:800 clamp(1.4rem,4.2vw,2.1rem)/1.25 var(--display);color:#1f3a5a}
+h2::after{content:"";display:block;width:3.4em;height:4px;margin:6px 0 12px;border-radius:3px;background:rgb(227 179 74 / .7)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:26px 22px;margin:22px 0 10px}
+.ph{position:relative;display:grid;place-items:center;align-content:center;gap:6px;aspect-ratio:16/9;padding:10px;background:#fff;border:1.5px dashed #9fb2c2;border-radius:6px;
+  color:#5a6b7a;font:500 .9rem var(--display);text-align:center;box-shadow:0 4px 10px rgb(0 0 0 / .1);transform:rotate(-.7deg)}
+.ph:nth-child(even){transform:rotate(.8deg)}
+.ph::before{content:"";position:absolute;top:-10px;left:50%;width:66px;height:18px;transform:translateX(-50%) rotate(-3deg);background:rgb(227 179 74 / .45)}
+.ph.fig{aspect-ratio:4/3}
+.ph svg{width:40px;height:40px}
+.note{margin:0;font:600 1.15rem/32px var(--display);color:#5a6b7a}
+.foot{margin:32px 0 0;font-size:1rem;font-weight:600;line-height:32px;color:#5a6b7a}
+
+"""
+
+
+_CLIP_CSS = r"""
+.clip{position:relative;margin:26px 0 8px;border-radius:10px;background:#0d1216;box-shadow:0 10px 24px rgb(0 0 0 / .28);transform:rotate(-.3deg);color:#d9e2d6}
+.clip::before{content:"";position:absolute;z-index:3;top:-11px;left:50%;width:84px;height:20px;transform:translateX(-50%) rotate(-2deg);background:rgb(227 179 74 / .5)}
+.cl-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px 10px 0 0;background:#8fc0ee}
+.cl-view,.cl-pip canvas{display:block;width:100%;height:100%}
+.cl-view{cursor:pointer}
+.cl-ttl{position:absolute;left:0;right:0;top:6%;display:grid;justify-items:center;gap:4px;padding:0 12%;text-align:center;pointer-events:none;opacity:0}
+.cl-ttl b{font:800 clamp(1.4rem,4.4vw,2.5rem)/1.05 var(--display);color:#fff;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 3px 0 #1b2a3a,0 0 14px rgb(0 0 0 / .45)}
+.cl-ttl span{font:700 clamp(.72rem,1.8vw,.95rem) var(--display);color:#ffd35a;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 0 #1b2a3a}
+.cl-cap{position:absolute;left:50%;bottom:5%;margin:0;max-width:90%;width:max-content;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:rgb(0 0 0 / .74);
+  color:#fff;font:600 clamp(.82rem,2vw,1.05rem)/1.35 var(--display);text-align:center;pointer-events:none}
+.cl-pip{position:absolute;top:5%;right:3%;width:32%;aspect-ratio:4/3;border:3px solid #f4efe3;border-radius:6px;overflow:hidden;background:#222;box-shadow:0 6px 16px rgb(0 0 0 / .4);opacity:0;visibility:hidden;pointer-events:none}
+.cl-pip.ir canvas{filter:grayscale(1) contrast(1.35) brightness(.9)}
+.cl-inset{aspect-ratio:4/3;background:#10171c}
+.cl-inset.big{width:42%;top:5%;aspect-ratio:auto;display:flex;flex-direction:column}.cl-inset.big canvas{aspect-ratio:4/3;height:auto}.cl-inset.big span{position:static;padding:4px 8px;font-size:.8rem}
+.cl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cl-spec{position:absolute;left:6%;right:6%;top:5%;width:88%;height:20%;border-radius:8px;opacity:0;visibility:hidden;pointer-events:none}
+.clip+h2{margin-top:48px}
+.end{display:flex;align-items:center;gap:18px;margin:56px 0 0;font:800 1.15rem/32px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#1f3a5a}
+.end::before,.end::after{content:"";flex:1;border-top:3px dashed rgb(31 58 90 / .45)}
+.cl-pip span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;background:rgb(0 0 0 / .65);color:#fff;font:600 .68rem var(--display);letter-spacing:.04em}
+.cl-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cl-lab{position:absolute;left:0;top:0;width:0;height:0;opacity:0}
+.cl-lab i{position:absolute;left:-1px;bottom:0;width:2px;height:var(--s);background:#ffd35a}
+.cl-lab span{position:absolute;left:0;bottom:var(--s);transform:translateX(-50%);padding:3px 9px;border-radius:6px;border:2px solid #ffd35a;background:#1b2a3a;color:#fff;
+  font:600 clamp(.68rem,1.6vw,.85rem) var(--display);white-space:nowrap}
+.cl-lab.dn i{top:0;bottom:auto}.cl-lab.dn span{top:var(--s);bottom:auto}
+.cl-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;padding:12px 22px 12px 16px;border:0;border-radius:999px;
+  background:#e3b34a;color:#1c1505;font:700 1rem var(--display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 22px rgb(0 0 0 / .35)}
+.cl-big svg{width:26px;height:26px}
+.cl-big:hover{background:#f0c562}
+.cl-big[hidden]{display:none}
+.cl-nogl-msg{display:none;position:absolute;inset:0;margin:0;place-items:center;padding:20px;text-align:center;background:#0d1216;color:#d9e2d6;font:500 1rem var(--display)}
+.cl-nogl .cl-nogl-msg{display:grid}
+.cl-ctrl{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:0 0 10px 10px;font:600 .8rem var(--display)}
+.cl-ctrl button{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #34434b;border-radius:8px;background:#151e25;color:#d9e2d6;cursor:pointer;font:700 .72rem var(--display);letter-spacing:.06em}
+.cl-ctrl button:hover{border-color:#e3b34a}
+.cl-ctrl svg{width:16px;height:16px;fill:currentColor}
+.cl-play .pz,.cl-play.on .pl{display:none}.cl-play.on .pz{display:block}
+.cl-cc[aria-pressed="true"],.cl-vo[aria-pressed="true"]{background:#e3b34a;color:#1c1505;border-color:#e3b34a}.cl-vo[hidden]{display:none}
+.cl-bar{flex:1;min-width:0;height:22px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.cl-bar::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--ticks,linear-gradient(transparent,transparent)),linear-gradient(90deg,#e3b34a var(--p,0%),#34434b var(--p,0%))}
+.cl-bar::-moz-range-track{height:6px;border-radius:3px;background:var(--ticks,linear-gradient(transparent,transparent)),linear-gradient(90deg,#e3b34a var(--p,0%),#34434b var(--p,0%))}
+.cl-bar::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#e3b34a;border:2px solid #0d1216}
+.cl-bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#e3b34a;border:2px solid #0d1216}
+.cl-time{flex:none;color:#8e9c93;font-variant-numeric:tabular-nums}
+.sim-view{display:block;width:100%;height:100%}
+.hyp-cvs{overflow:hidden;border-radius:10px 10px 0 0;background:#0b1014}.hyp-cvs canvas{display:block;width:100%;height:auto;aspect-ratio:900/330}.hyp-cvs .hyp-race{aspect-ratio:900/250;border-top:1px solid #34434b}
+.sim-ctrl select{width:100%;margin:2px 0;padding:6px 8px;border:1px solid #34434b;border-radius:6px;background:#151e25;color:#d9e2d6;font:600 .82rem var(--display)}
+.sim-read.hyp-read2{grid-template-columns:repeat(2,minmax(0,1fr));grid-column:2/-1;border-top:0;padding-top:0}
+.sim-tag{position:absolute;left:12px;top:12px;margin:0;padding:3px 8px;border-radius:4px;background:rgb(0 0 0 / .65);color:#fff;font:600 .78rem var(--display);letter-spacing:.03em;pointer-events:none}
+.sim-inset{position:absolute;left:12px;bottom:12px;width:27%;aspect-ratio:16/9;border:2px solid #f4efe3;border-radius:5px;box-shadow:0 4px 12px rgb(0 0 0 / .35);pointer-events:none}
+.sim-inset span{position:absolute;left:0;top:0;padding:2px 6px;background:rgb(0 0 0 / .65);color:#fff;font:600 .68rem var(--display);letter-spacing:.04em}
+.sim-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;padding:16px 18px 18px}
+.sim-ctrl label{display:grid;gap:3px;font:700 .85rem var(--display);color:#d9e2d6}
+.sim-ctrl label output{color:#e3b34a;font-weight:600}
+.sim-ctrl label small{color:#8e9c93;font:500 .76rem/1.3 var(--display)}
+.sim-ctrl input[type=range]{width:100%;margin:2px 0;accent-color:#e3b34a;cursor:pointer}
+.sim-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sim-btns button{padding:8px 12px;border:1px solid #34434b;border-radius:8px;background:#151e25;color:#d9e2d6;font:700 .8rem var(--display);cursor:pointer}
+.sim-btns button:hover{border-color:#e3b34a}
+.sim-btns button[aria-pressed="true"]{background:#e3b34a;color:#1c1505;border-color:#e3b34a}
+.sim-read{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0;padding-top:14px;border-top:1px solid #34434b}
+.sim-read div{display:grid;align-content:start;gap:4px;margin:0}
+.sim-read dt{font:700 .7rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:#8e9c93}
+.sim-read dd{margin:0;font:600 .88rem/1.3 var(--display);color:#d9e2d6}
+.sim-meter{display:block;height:8px;border-radius:4px;background:#34434b;overflow:hidden}.sim-meter i{display:block;height:100%;width:0;background:#e3b34a}
+h3.sim-h{margin:30px 0 0;font:800 1.4rem/32px var(--display);color:#1f3a5a}
+.cl-chap{flex:none;color:#e3b34a;letter-spacing:.14em;text-transform:uppercase}
+@media (max-width:640px){.cl-stage{aspect-ratio:4/5}.cl-pip{width:48%;top:auto;bottom:22%}.cl-inset{top:5%;bottom:auto}.cl-chap,.cl-ctrl .cl-restart{display:none}.cl-ctrl{gap:8px;padding:8px}.clip{transform:none}}
+"""
+
+
+def _clip_html(clip_id, title):
+    """Markup for one 3D lesson clip with captions and a voice-over; assets/clip_player.js drives it (and sets its running
+    time, which depends on how long the captions take to read) and the topic's module draws it."""
+    e = html.escape
+    tri = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>'
+    spk = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/>'
+           '<path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>')
+    return (
+        f'<section class="clip" data-clip="{e(clip_id)}" aria-label="Video: {e(title)}, with captions and a voice-over">'
+        '<div class="cl-stage"><canvas class="cl-view" aria-hidden="true"></canvas>'
+        '<div class="cl-ttl" aria-hidden="true"><b></b><span></span></div>'
+        '<div class="cl-labels" aria-hidden="true"></div>'
+        '<p class="cl-cap" aria-live="polite"></p>'
+        f'<button class="cl-big" type="button">{tri}<span>Play</span></button>'
+        '<p class="cl-nogl-msg">This 3D clip needs WebGL, which is turned off in this browser.</p></div>'
+        '<div class="cl-ctrl">'
+        f'<button class="cl-play" type="button" aria-label="Play"><svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>'
+        '<svg class="pz" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>'
+        '<button class="cl-restart" type="button" aria-label="Restart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 1-5.6 8.2l1.9-.7A4 4 0 1 0 8 4v2.5L4 3.2 8 0z"/></svg></button>'
+        '<input class="cl-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek">'
+        '<span class="cl-time">0:00</span><span class="cl-chap"></span>'
+        f'<button class="cl-vo" type="button" aria-pressed="true" aria-label="Voice-over">{spk}</button>'
+        '<button class="cl-cc" type="button" aria-pressed="true" aria-label="Captions">CC</button></div></section>')
+
+
+def _sim_html():
+    """Markup for the Topic 6 try-it-yourself seeker simulator; assets/eo101_sim.js drives it."""
+    def rng(key, name, lo, hi, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="1" value="{val}"><small>{hint}</small></label>')
+    reads = [("area", "Area covered"), ("px", "Pixels on the orange boat"), ("tell", "What you can tell"),
+             ("gap", "Fast boat between pictures"), ("data", "Data to send")]
+    dl = "".join(f'<div><dt>{name}</dt><dd data-o="{k}"></dd>' + ('<span class="sim-meter"><i></i></span>' if k == "data" else "") + '</div>'
+                 for k, name in reads)
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Change the seeker’s settings and watch what happens to its picture of the orange boat.</p>'
+        '<section class="clip sim" data-sim="eo101-sim" aria-label="Seeker simulator: change the settings to see their effect on the picture">'
+        '<div class="cl-stage"><canvas class="sim-view" role="img" aria-label="Live seeker view of a coastline and boats"></canvas>'
+        '<p class="sim-tag"></p><div class="sim-inset" aria-hidden="true"><span>Outside view</span></div>'
+        '<p class="cl-nogl-msg">This simulator needs WebGL, which is turned off in this browser.</p></div>'
+        '<div class="sim-ctrl">'
+        + rng("fov", "Field of view", 0, 100, 55, "Wide to search a big area, narrow to look closely.")
+        + rng("res", "Resolution", 0, 6, 4, "How many pixels make up the picture.")
+        + rng("fps", "Frame rate", 0, 5, 4, "How many pictures are taken each second.")
+        + rng("light", "Light level", 0, 100, 100, "Outside the seeker: from bright day to nearly dark.")
+        + rng("sens", "Sensitivity", 0, 2, 1, "How well the detector copes with faint light.")
+        + '<div class="sim-btns"><button type="button" data-k="stab" aria-pressed="true">Stabilisation: on</button>'
+          '<button type="button" data-k="reset">Reset</button></div>'
+        f'<dl class="sim-read" aria-live="polite">{dl}</dl>'
+        '</div></section>')
+
+EO_TOPICS = [  # (clip id, heading, script in assets/); the player paces each clip to its captions, up to 5 minutes
+    ("eo101-what", "Topic 1 · What is an EO seeker?", "eo101_what.js"),
+    ("eo101-parts", "Topic 2 · Components of an EO seeker", "eo101_parts.js"),
+    ("eo101-fundamentals", "Topic 3 · EO seeker fundamentals", "eo101_fundamentals.js"),
+    ("eo101-visible", "Topic 4 · Visible-light imaging", "eo101_visible.js"),
+    ("eo101-infrared", "Topic 5 · Infrared imaging", "eo101_infrared.js"),
+    ("eo101-performance", "Topic 6 · Performance: internal factors", "eo101_performance.js"),
+    ("eo101-external", "Topic 7 · Performance: external conditions", "eo101_external.js"),
+]
+
+
+RF_TOPICS = [  # GW 102, built the same way as GW 101
+    ("rf102-what", "Topic 1 · What is radar?", "rf102_what.js"),
+]
+
+
+def _lesson_page(c, topic_list, extra=None, extra_scripts=(), foot="Built from public information only."):
+    """A lesson page: one captioned 3D clip per topic, with optional extras (such as a simulator) under a topic."""
+    e = html.escape
+    extra = extra or {}
+    topics = "".join(f'<h2>{e(head)}</h2>' + _clip_html(cid, head.split(" · ", 1)[1]) + extra.get(cid, "") for cid, head, _ in topic_list)
+    scripts = "".join(f'<script type="module" src="/assets/{e(js)}"></script>' for js in [t[2] for t in topic_list] + list(extra_scripts))
+    body = (
+        '<a class="back" href="/university">&larr; GW University</a>'
+        f'<h1>{e(c["code"])}: {e(c["name"])}</h1>'
+        + topics +
+        '<p class="end">End of Lesson</p>'
+        f'<p class="foot">{e(foot)}</p>')
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<title>{e(c["name"])} · GW University</title>{_ROOM_FONTS}'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@800&display=swap">'
+            f'<style>{_PAPER_CSS}{_CLIP_CSS}</style></head><body>'
+            f'<main class="paper">{body}</main>'
+            '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>'
+            + scripts + '</body></html>')
+
+
+def eo_lesson_page(c):
+    """GW 101 EO Seekers; the try-it-yourself simulator sits under Topic 6."""
+    return _lesson_page(c, EO_TOPICS, {"eo101-performance": _sim_html()}, ["eo101_sim.js"],
+                        "Generic illustrative missile, not any real system. Built from public information only.")
+
+
+HYP_TOPICS = [  # GW 103, built the same way as GW 101; the older interactive pages stay under courses/hypersonics/
+    ("hyp103-what", "Topic 1 · What is hypersonic?", "hyp103_what.js"),
+    ("hyp103-shocks", "Topic 2 · Shock waves", "hyp103_shocks.js"),
+    ("hyp103-heat", "Topic 3 · The heat problem", "hyp103_heat.js"),
+    ("hyp103-survive", "Topic 4 · Surviving the heat", "hyp103_survive.js"),
+    ("hyp103-engines", "Topic 5 · Engines at hypersonic speed", "hyp103_engines.js"),
+    ("hyp103-thin", "Topic 6 · Flying in hot, thin air", "hyp103_thin.js"),
+    ("hyp103-history", "Topic 7 · History and future", "hyp103_history.js"),
+]
+
+
+def _hyp_try1_html():
+    """Markup for the GW 103 Topic 1 try-it-yourself (Mach cone and race); assets/hyp103_try1.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    def dl(items):
+        return "".join(f'<div><dt>{name}</dt><dd data-o="{k}"></dd></div>' for k, name in items)
+    routes = [("5570", "London \u2192 New York (about 5,570 km)"), ("10880", "Singapore \u2192 London (about 10,880 km)"),
+              ("12050", "Sydney \u2192 Los Angeles (about 12,050 km)")]
+    opts = "".join(f'<option value="{v}">{html.escape(t)}</option>' for v, t in routes)
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Pick a Mach number and a height, then race an airliner and Concorde.</p>'
+        '<section class="clip sim" data-try="hyp103-1" aria-label="Mach number explorer and race">'
+        '<div class="hyp-cvs"><canvas class="hyp-cone" role="img" aria-label="Your vehicle with its Mach cone, and the speed bands"></canvas>'
+        '<canvas class="hyp-race" role="img" aria-label="Race between an airliner, Concorde and your vehicle"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("mach", "Mach number", 0.3, 30, 0.1, 5, "Your speed divided by the speed of sound.")
+        + rng("alt", "Altitude", 0, 47, 1, 25, "Height above sea level. Sound is slower in colder air.")
+        + f'<label>Route <select data-k="route">{opts}</select><small>Each racer flies straight there at a steady speed.</small></label>'
+        f'<dl class="sim-read hyp-read">{dl([("reg", "Speed band"), ("v", "Your speed"), ("a", "Speed of sound here"), ("mu", "Mach cone half-angle"), ("min", "Distance in one minute")])}</dl>'
+        '<div class="sim-btns"><button type="button" data-k="go">Race</button></div>'
+        f'<dl class="sim-read hyp-read2">{dl([("time", "Your flight time"), ("saved", "Time saved against the airliner")])}</dl>'
+        '</div></section>')
+
+
+def _hyp_try2_html():
+    """Markup for the GW 103 Topic 2 try-it-yourself (a wedge and its shock); assets/hyp103_try2.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    reads = [("beta", "Shock angle"), ("gap", "Gap to the surface"), ("rho", "Air gets denser by"),
+             ("temp", "Air gets hotter by"), ("spd", "Speed after the shock")]
+    btns = "".join(f'<button type="button" data-m="{m}">Mach {m}</button>' for m in (2, 5, 10))
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Change the speed and the wedge angle, and watch the shock.</p>'
+        '<section class="clip sim" data-try="hyp103-2" aria-label="Wedge and shock wave explorer">'
+        '<div class="hyp-cvs"><canvas class="hyp-wedge" style="aspect-ratio:900/360" role="img" '
+        'aria-label="Air flowing over a wedge, with its shock wave"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("mach", "Mach number", 1.2, 25, 0.1, 5, "How fast the air arrives, in multiples of the speed of sound.")
+        + rng("theta", "Wedge angle", 3, 40, 1, 10, "How steeply the surface turns the air.")
+        + f'<label>Quick picks <span class="sim-btns">{btns}</span><small>Same wedge, three speeds.</small></label>'
+        + '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+
+def _hyp_try3_html():
+    """Markup for the GW 103 Topic 3 try-it-yourself (a heat calculator); assets/hyp103_try3.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    reads = [("air", "Outside air"), ("t0", "Stopped air at the nose"), ("like", "That is about as hot as"),
+             ("chem", "What the air is doing"), ("q", "Nose heating vs Mach 5 at 25 km")]
+    picks = [("2", "17", "Mach 2 at 17 km"), ("6", "30", "Mach 6 at 30 km"), ("12", "45", "Mach 12 at 45 km")]
+    btns = "".join(f'<button type="button" data-m="{m}" data-h="{h}">{t}</button>' for m, h, t in picks)
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Pick a speed and a height, and see how hot the air at the nose gets. '
+        'At very high speeds the simple formula overestimates, because breaking molecules apart soaks up energy.</p>'
+        '<section class="clip sim" data-try="hyp103-3" aria-label="Heat calculator">'
+        '<div class="hyp-cvs"><canvas class="hyp-heat" role="img" '
+        'aria-label="A blunt nose glowing with the stopped-air temperature, and a thermometer"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("mach", "Mach number", 1, 25, 0.1, 5, "How fast the vehicle flies, in multiples of the speed of sound.")
+        + rng("alt", "Altitude", 0, 47, 1, 25, "Higher up, the air is thinner, so it heats the nose less.")
+        + f'<label>Quick picks <span class="sim-btns">{btns}</span><small>Three typical high-speed flights.</small></label>'
+        + '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+def _hyp_try4_html():
+    """Markup for the GW 103 Topic 4 try-it-yourself (nose shape vs heating and drag); assets/hyp103_try4.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    reads = [("q", "Heating rate at the nose"), ("tw", "Skin temperature if it glows the heat away"), ("d", "Shock stand-off distance"),
+             ("cd", "Drag compared with a sharp cone"), ("stop", "Stopped-air temperature")]
+    picks = [("15", "Sharp \u00b7 1 cm"), ("65", "Rounded \u00b7 10 cm"), ("95", "Blunt \u00b7 40 cm")]
+    btns = "".join(f'<button type="button" data-r="{v}">{t}</button>' for v, t in picks)
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Change the nose radius and watch the trade-off: a blunter nose heats less but has more drag.</p>'
+        '<section class="clip sim" data-try="hyp103-4" aria-label="Nose shape, heating and drag explorer">'
+        '<div class="hyp-cvs"><canvas class="hyp-nose" role="img" '
+        'aria-label="A cone-shaped body with a rounded nose and its bow shock, drawn to scale"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("rn", "Nose radius", 0, 100, 1, 50, "From a sharp 0.5 cm tip to a blunt 50 cm dome.")
+        + rng("mach", "Mach number", 3, 15, 0.1, 8, "How fast the body flies.")
+        + rng("alt", "Altitude", 20, 47, 1, 30, "Thinner air higher up heats the nose less.")
+        + f'<div class="sim-btns" style="grid-column:1/-1">{btns}</div>'
+        + '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+def _hyp_try5_html():
+    """Markup for the GW 103 Topic 5 try-it-yourself (an engine chooser); assets/hyp103_try5.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    reads = [("works", "Engines that can work here"), ("tram", "Air entering a ramjet burner"), ("tscr", "Air entering a scramjet burner"),
+             ("vs", "Air speed through a scramjet burner"), ("ms", "Time in a 1 m scramjet burner")]
+    btns = "".join(f'<button type="button" data-m="{m}">Mach {m}</button>' for m in (2, 4, 7, 10))
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Pick a speed and see which engines can work, and how hot and how rushed the air is inside them.</p>'
+        '<section class="clip sim" data-try="hyp103-5" aria-label="Engine chooser">'
+        '<div class="hyp-cvs"><canvas class="hyp-eng" role="img" '
+        'aria-label="Speed ranges of engine types, with the chosen speed marked, and burner air temperatures"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("mach", "Mach number", 0, 20, 0.1, 6, "How fast the vehicle flies.")
+        + rng("alt", "Altitude", 10, 40, 1, 25, "Air-breathing engines need enough air to breathe.")
+        + f'<label>Quick picks <span class="sim-btns">{btns}</span><small>Try each engine in its best range.</small></label>'
+        + '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+def _hyp_try6_html():
+    """Markup for the GW 103 Topic 6 try-it-yourself (a lift calculator); assets/hyp103_try6.js drives it."""
+    def rng(key, name, lo, hi, step, val, hint):
+        return (f'<label>{name} <output data-o="{key}"></output>'
+                f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
+    reads = [("rho", "Air density vs sea level"), ("cl", "Lift coefficient"), ("v", "Speed needed"), ("m", "That is"), ("ld", "Lift-to-drag ratio")]
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">See how fast a flat-bottomed vehicle must fly to hold itself up in thin air. '
+        'Simple high-speed model, so ignore results below about Mach 2.</p>'
+        '<section class="clip sim" data-try="hyp103-6" aria-label="Lift calculator">'
+        '<div class="hyp-cvs"><canvas class="hyp-lift" role="img" '
+        'aria-label="Chart of the speed needed against altitude, and a tilted plate with air hitting its underside"></canvas></div>'
+        '<div class="sim-ctrl">'
+        + rng("alt", "Altitude", 0, 50, 1, 30, "Higher up, the air is thinner.")
+        + rng("aoa", "Tilt of the underside", 2, 25, 1, 10, "A steeper tilt gives more lift, and more drag.")
+        + rng("ws", "Weight per wing area", 100, 800, 10, 300, "How heavy the vehicle is for its size.")
+        + '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+def _hyp_try7_html():
+    """Markup for the GW 103 Topic 7 try-it-yourself (a milestone explorer); assets/hyp103_try7.js drives it."""
+    names = ["1947 Bell X-1", "1961 Vostok 1", "1967 X-15", "1969 Apollo 10", "1981 Space Shuttle", "2004 X-43A", "2006 Stardust", "2013 X-51A"]
+    btns = "".join(f'<button type="button" data-ev="{i}" aria-pressed="false">{n}</button>' for i, n in enumerate(names))
+    reads = [("yr", "Year"), ("n", "Flight"), ("v", "Peak speed"), ("ks", "In km per second"), ("x", "Compared with an airliner"),
+             ("trip", "London to Sydney at this speed")]
+    return (
+        '<h3 class="sim-h">Try it yourself</h3>'
+        '<p class="note">Pick a milestone flight, on the chart or with the buttons, and compare its speed with everyday travel. '
+        'An airliner takes about 21 hours to fly London to Sydney, with a stop.</p>'
+        '<section class="clip sim" data-try="hyp103-7" aria-label="Milestone explorer">'
+        '<div class="hyp-cvs"><canvas class="hyp-hist" role="img" '
+        'aria-label="Peak speed of milestone flights by year, on a log scale, with the hypersonic band shaded"></canvas></div>'
+        '<div class="sim-ctrl">'
+        f'<label>Milestones <span class="sim-btns">{btns}</span><small>Or click a dot on the chart.</small></label>'
+        '<p class="note hyp-cap" aria-live="polite"></p>'
+        '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
+        '</div></section>')
+
+def hyp_lesson_page(c):
+    """GW 103 Hypersonics; a try-it-yourself sits under each topic."""
+    return _lesson_page(c, HYP_TOPICS, {"hyp103-what": _hyp_try1_html(), "hyp103-shocks": _hyp_try2_html(),
+                                         "hyp103-heat": _hyp_try3_html(), "hyp103-survive": _hyp_try4_html(),
+                                         "hyp103-engines": _hyp_try5_html(),
+                                         "hyp103-thin": _hyp_try6_html(),
+                                         "hyp103-history": _hyp_try7_html()},
+                        ["hyp103_try1.js", "hyp103_try2.js", "hyp103_try3.js", "hyp103_try4.js", "hyp103_try5.js", "hyp103_try6.js", "hyp103_try7.js"],
+                        "Generic illustrative vehicles, not any real system. Simplified textbook physics from public sources.")
+
+def class_page(c):
+    if c["slug"] == "eo-seekers":
+        return eo_lesson_page(c)
+    if c["slug"] == "hypersonics":
+        return hyp_lesson_page(c)
+    if c["slug"] == "radar":
+        return _lesson_page(c, RF_TOPICS, foot="Generic illustrative radar, not any real system. Built from public information only.")
+    e = html.escape
+    play ='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#5a6b7a" stroke-width="2"/><path d="M19 15l15 9-15 9z" fill="#5a6b7a"/></svg>'
+    pic = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="3" fill="none" stroke="#5a6b7a" stroke-width="2"/><path d="M9 35l10-12 8 9 5-5 8 8" fill="none" stroke="#5a6b7a" stroke-width="2" stroke-linejoin="round"/><circle cx="33" cy="17" r="3" fill="#5a6b7a"/></svg>'
+    body = (
+        '<a class="back" href="/university">&larr; GW University</a>'
+        f'<p class="kicker">{e(c["code"])} · Lesson</p><h1>{e(c["name"])}</h1>'
+        '<p class="lede">This lesson is a placeholder. Its videos, notes and graphics will be added here.</p>'
+        '<h2>Video lessons</h2><div class="grid">'
+        + "".join(f'<div class="ph">{play}<span>Lesson {i} video · coming soon</span></div>' for i in (1, 2, 3))
+        + '</div>'
+        '<h2>Lesson notes</h2>'
+        '<p class="note">Notes for this topic will be written here…</p>'
+        '<h2>Graphics &amp; diagrams</h2><div class="grid">'
+        + "".join(f'<div class="ph fig">{pic}<span>Figure {i} · coming soon</span></div>' for i in (1, 2, 3))
+        + '</div>'
+        '<h2>Further reading</h2><p class="note">Public references for this topic will be listed here.</p>'
+        '<p class="foot">Built from public information only.</p>')
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<title>{e(c["name"])} · GW University</title>{_ROOM_FONTS}<style>{_PAPER_CSS}</style></head><body>'
+            f'<main class="paper">{body}</main></body></html>')
+
+
+@app.route("/wargaming")
+def wargaming():
+    return WARGAMING_PAGE
+
+
+@app.route("/tools")
+def tools():
+    return TOOLS_PAGE
+
+
+@app.route("/simulators")
+def simulators():  # old hub address, kept so saved links still work
+    return redirect("/wargaming")
+
+
+@app.route("/simulators/<slug>/")
+@app.route("/simulators/<slug>/<path:filename>")
+def simulator_files(slug, filename="index.html"):
+    folder = SIM_DIRS.get(slug)
+    if not folder:
+        return Response("Simulator not found", 404)
+    return send_from_directory(folder, filename)  # refuses paths outside the folder
+
+
+ASSETS_DIR = os.path.join(_HERE, "assets")  # shared scripts, e.g. the ATLAS missile model and lesson clips
+mimetypes.add_type("text/javascript", ".js")  # Windows can map .js to text/plain, which browsers refuse for modules
+
+
+@app.route("/assets/<path:filename>")
+def asset_files(filename):
+    return send_from_directory(ASSETS_DIR, filename)  # refuses paths outside the folder
+
+
+@app.route("/university")
+def university():
+    return UNIVERSITY_PAGE
+
+
+@app.route("/university/<slug>")
+def university_class(slug):
+    if slug in COURSE_DIRS and slug != "hypersonics":  # the course pages use relative links, so they need the trailing slash
+        return redirect(f"/university/{slug}/")
+    c = CLASS_BY_SLUG.get(slug)
+    if not c:
+        return Response("Class not found", 404)
+    return class_page(c)
+
+
+@app.route("/university/<slug>/")
+@app.route("/university/<slug>/<path:filename>")
+def course_files(slug, filename="index.html"):
+    folder = COURSE_DIRS.get(slug)
+    if not folder:
+        return Response("Class not found", 404)
+    return send_from_directory(folder, filename)  # refuses paths outside the folder
+
+
 @app.route("/")
 def home():
+    return LANDING
+
+
+@app.route("/apps")
+def apps():
     return HOME
 
 

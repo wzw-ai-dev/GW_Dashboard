@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How fast is Mach 5? · Hypersonics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="course.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; Hypersonics</a>
+  <h1>How fast is Mach 5?</h1>
+  <p class="lede">About 90 km every minute. Race it.</p>
+
+  <section class="card">
+    <h2>Race the clock</h2>
+    <div class="ctrls">
+      <label>Route<select id="route">
+        <option value="5570">London → New York (≈ 5,570 km)</option>
+        <option value="10880">Singapore → London (≈ 10,880 km)</option>
+        <option value="12050">Sydney → Los Angeles (≈ 12,050 km)</option>
+      </select></label>
+      <label>Your Mach number <output id="mOut">5.0</output><input type="range" id="mach" min="1" max="15" step="0.1" value="5"></label>
+      <label>Your altitude <output id="hOut">25 km</output><input type="range" id="alt" min="10" max="40" step="1" value="25"></label>
+    </div>
+    <canvas id="race" width="900" height="250" aria-label="Race between an airliner, a Concorde-class jet and your vehicle"></canvas>
+    <p style="margin:10px 0 0"><button class="btn" id="go" type="button">▶ Race</button></p>
+    <div class="read">
+      <div><span>Your speed</span><b id="rV">—</b></div>
+      <div><span>Your flight time</span><b id="rT">—</b></div>
+      <div><span>Saved vs airliner</span><b id="rA">—</b></div>
+      <div><span>Nose heating vs Concorde</span><b id="rQ">—</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How far in 60 seconds?</h2>
+    <div class="figure"><svg id="g60" viewBox="0 0 760 330" role="img" aria-label="Distance covered in 60 seconds at different speeds, log scale"></svg></div>
+  </section>
+
+  <section class="card">
+    <h2>In 30 seconds</h2>
+    <ul class="points">
+      <li data-n="1">Mach 5 in the stratosphere ≈ 1.5 km/s ≈ 5,400 km/h.</li>
+      <li data-n="2">Each step faster saves less time: time falls like 1/speed.</li>
+      <li data-n="3">Nose heating rises like speed³, so Mach 5 → 10 halves the trip but heats the nose about 8× more.</li>
+    </ul>
+    <p class="formula">t = d / V &nbsp;·&nbsp; nose heating ∝ √ρ · V³</p>
+  </section>
+
+  <section class="card">
+    <h2>Watch</h2>
+    <div class="watch">
+      <p>NASA's X-43A reached nearly Mach 10 in 2004, close to 3 km every second.</p>
+      <a class="btn" href="https://www.youtube.com/results?search_query=NASA+X-43A+Hyper-X+flight" target="_blank" rel="noopener">Find on YouTube ↗</a>
+    </div>
+  </section>
+
+  <nav class="more" id="more" aria-label="More topics"></nav>
+  <p class="foot">Simplified textbook model: cruise only at constant Mach, standard atmosphere; heating shown as a ratio.</p>
+</div>
+<script src="course.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const S = Course.svg, isa = Course.isa, $ = (id) => document.getElementById(id);
+
+  (function () { // distance in 60 s, log scale
+    const svg = $('g60');
+    S(svg, 'rect', { width: 760, height: 330, fill: '#f4efe3' });
+    const rows = [
+      ['Walking, 5 km/h', 5 / 3.6, '#8a7a4a'], ['Car, 100 km/h', 100 / 3.6, '#8a7a4a'],
+      ['Airliner, Mach 0.85', 0.85 * isa(11).a, '#8a7a4a'], ['Concorde, Mach 2', 2 * isa(17).a, '#c8932a'],
+      ['Mach 5 (25 km)', 5 * isa(25).a, '#c0392b'], ['X-43A, ≈ Mach 9.6', 9.6 * isa(33).a, '#c0392b'],
+      ['Re-entry, ≈ 11 km/s', 11000, '#7b1d12'],
+    ];
+    const x0 = 200, x1 = 720, lo = Math.log10(0.01), hi = Math.log10(1000), X = (km) => x0 + (Math.log10(km) - lo) / (hi - lo) * (x1 - x0), F = 'Jost, sans-serif';
+    [0.01, 0.1, 1, 10, 100, 1000].forEach((v) => {
+      S(svg, 'line', { x1: X(v), y1: 20, x2: X(v), y2: 290, stroke: '#d8ccb0' });
+      S(svg, 'text', { x: X(v), y: 310, 'font-size': 12, 'text-anchor': 'middle', fill: '#5a4a20', 'font-family': F }, v >= 1 ? v + ' km' : (v * 1000) + ' m');
+    });
+    rows.forEach(([label, ms, col], i) => {
+      const y = 28 + i * 38, km = ms * 60 / 1000;
+      S(svg, 'text', { x: x0 - 10, y: y + 15, 'font-size': 13, 'text-anchor': 'end', fill: '#1f2328', 'font-family': F }, label);
+      S(svg, 'rect', { x: x0, y, width: Math.max(2, X(km) - x0), height: 22, rx: 4, fill: col });
+      S(svg, 'text', { x: X(km) + 6, y: y + 15, 'font-size': 12, fill: '#1f2328', 'font-weight': 600, 'font-family': F }, km < 1 ? Math.round(km * 1000) + ' m' : Math.round(km).toLocaleString() + ' km');
+    });
+  })();
+
+  const cv = $('race'), ctx = cv.getContext('2d');
+  const fmtT = (s) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + m + ' min' : m + ' min'; };
+  let raf = 0;
+  function racers() {
+    const d = +$('route').value * 1000, M = +$('mach').value, h = +$('alt').value, a1 = isa(11), a2 = isa(17), a3 = isa(h);
+    return { d, list: [
+      { name: 'Airliner · Mach 0.85', V: 0.85 * a1.a, rho: a1.rho, col: '#cbbd92' },
+      { name: 'Concorde · Mach 2', V: 2 * a2.a, rho: a2.rho, col: '#e3b34a' },
+      { name: 'You · Mach ' + M.toFixed(1), V: M * a3.a, rho: a3.rho, col: '#f06050' },
+    ] };
+  }
+  function readouts() {
+    const { d, list } = racers(), [air, con, you] = list, q = (r) => Math.sqrt(r.rho) * r.V ** 3;
+    $('mOut').textContent = (+$('mach').value).toFixed(1); $('hOut').textContent = $('alt').value + ' km';
+    $('rV').textContent = Math.round(you.V * 3.6).toLocaleString() + ' km/h';
+    $('rT').textContent = fmtT(d / you.V);
+    $('rA').textContent = fmtT(d / air.V - d / you.V);
+    $('rQ').textContent = '× ' + (q(you) / q(con)).toFixed(1);
+  }
+  function draw(fr, elapsed) {
+    const W = cv.width, H = cv.height, { list, d } = racers();
+    ctx.fillStyle = '#0b1014'; ctx.fillRect(0, 0, W, H); ctx.font = '600 14px Jost, sans-serif';
+    list.forEach((r, i) => {
+      const y = 60 + i * 70, x0 = 30, x1 = W - 40;
+      ctx.strokeStyle = '#34434b'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#8e9c93'; ctx.fillText(r.name, x0, y - 14);
+      ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * fr[i], y, 9, 0, Math.PI * 2); ctx.fill();
+      if (fr[i] >= 1) { ctx.textAlign = 'right'; ctx.fillText('✓ ' + fmtT(d / r.V), x1, y - 14); ctx.textAlign = 'left'; }
+    });
+    ctx.fillStyle = '#e3b34a'; ctx.textAlign = 'right'; ctx.fillText('flight clock ' + fmtT(elapsed), W - 40, 24); ctx.textAlign = 'left';
+  }
+  function race() {
+    cancelAnimationFrame(raf);
+    const { d, list } = racers(), tAir = d / list[0].V, t0 = performance.now();
+    const step = (now) => {
+      const flight = (now - t0) / 10000 * tAir, fr = list.map((r) => Math.min(1, flight / (d / r.V)));
+      draw(fr, Math.min(flight, tAir)); if (fr[0] < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  ['route', 'mach', 'alt'].forEach((id) => $(id).addEventListener('input', () => { readouts(); cancelAnimationFrame(raf); draw([0, 0, 0], 0); }));
+  $('go').addEventListener('click', race);
+  readouts(); draw([0, 0, 0], 0);
+  Course.more($('more'), 'speed.html');
+})();
+</script>
+</body>
+</html>

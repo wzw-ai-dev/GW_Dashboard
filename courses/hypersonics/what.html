@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What is hypersonic? · Hypersonics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Zilla+Slab:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="course.css?v=3">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">&larr; Hypersonics</a>
+  <h1>What is hypersonic?</h1>
+  <p class="lede">Faster than about five times the speed of sound. Drag the slider.</p>
+
+  <section class="card">
+    <h2>Try it</h2>
+    <div class="ctrls">
+      <label>Mach number <output id="oM">5.0</output><input type="range" id="sM" min="0.3" max="30" step="0.1" value="5"></label>
+      <label>Altitude <output id="oH">25 km</output><input type="range" id="sH" min="0" max="47" step="1" value="25"></label>
+    </div>
+    <canvas id="cv" width="900" height="330" aria-label="Vehicle with its Mach cone and the Mach ladder"></canvas>
+    <div class="read">
+      <div><span>Regime</span><b id="rReg">—</b></div>
+      <div><span>Speed</span><b id="rV">—</b></div>
+      <div><span>Mach cone half-angle μ</span><b id="rMu">—</b></div>
+      <div><span>Speed of sound here</span><b id="rA">—</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The Mach ladder</h2>
+    <div class="figure"><svg id="gLadder" viewBox="0 0 760 250" role="img" aria-label="Mach regimes on a log scale with example flights"></svg></div>
+  </section>
+
+  <section class="card">
+    <h2>In 30 seconds</h2>
+    <ul class="points">
+      <li data-n="1">Mach number = your speed ÷ the local speed of sound.</li>
+      <li data-n="2">Mach 5 is a rule of thumb, not a wall: several effects stop being small around there.</li>
+      <li data-n="3">Thin shock layers, very hot air, and air that starts to change chemically.</li>
+    </ul>
+    <p class="formula">M = V / a &nbsp;·&nbsp; a = √(γRT) &nbsp;·&nbsp; μ = sin⁻¹(1/M)</p>
+  </section>
+
+  <section class="card">
+    <h2>Watch</h2>
+    <div class="watch">
+      <p>NASA's own explainers and flight footage on hypersonic flight.</p>
+      <a class="btn" href="https://www.youtube.com/results?search_query=NASA+hypersonic+flight+explained" target="_blank" rel="noopener">Find on YouTube ↗</a>
+    </div>
+  </section>
+
+  <nav class="more" id="more" aria-label="More topics"></nav>
+  <p class="foot">Simplified textbook model: standard atmosphere, γ = 1.4.</p>
+</div>
+<script src="course.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const S = Course.svg, isa = Course.isa, D = Math.PI / 180, J = { 'font-family': 'Jost, sans-serif' };
+  const $ = (id) => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d');
+  const BANDS = [[0.3, 0.8, '#78aaff', 'Subsonic'], [0.8, 1.2, '#9cb8e8', 'Transonic'], [1.2, 5, '#6f9be0', 'Supersonic'], [5, 10, '#e3b34a', 'Hypersonic'], [10, 25, '#e0763c', 'High hypersonic'], [25, 40, '#c0392b', 'Re-entry']];
+
+  function update() {
+    const M = +$('sM').value, h = +$('sH').value, at = isa(h), mu = M > 1 ? Math.asin(1 / M) : null;
+    $('oM').textContent = M.toFixed(1); $('oH').textContent = h + ' km';
+    $('rReg').textContent = Course.regime(M);
+    $('rV').textContent = Math.round(M * at.a * 3.6).toLocaleString() + ' km/h';
+    $('rMu').textContent = mu ? (mu / D).toFixed(1) + '°' : 'no cone';
+    $('rA').textContent = Math.round(at.a) + ' m/s';
+    const W = cv.width, H = cv.height;
+    ctx.fillStyle = '#0b1014'; ctx.fillRect(0, 0, W, H);
+    // vehicle and its Mach cone (disturbances can only be felt inside it)
+    const nx = 640, ny = 120;
+    if (mu) {
+      const L = 600, t = Math.tan(mu);
+      const g = ctx.createLinearGradient(nx - L, 0, nx, 0); g.addColorStop(0, 'rgba(240,96,80,0.02)'); g.addColorStop(1, 'rgba(240,96,80,0.25)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx - L, ny - L * t); ctx.lineTo(nx - L, ny + L * t); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#f06050'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(nx - L, ny - L * t); ctx.lineTo(nx, ny); ctx.lineTo(nx - L, ny + L * t); ctx.stroke();
+    } else { // subsonic: pressure waves run ahead in circles
+      ctx.strokeStyle = 'rgba(120,170,255,0.5)'; ctx.lineWidth = 1.5;
+      for (let k = 1; k <= 5; k++) { ctx.beginPath(); ctx.arc(nx - k * 40 * M, ny, k * 40, 0, Math.PI * 2); ctx.stroke(); }
+    }
+    ctx.fillStyle = '#cbbd92'; ctx.beginPath(); ctx.moveTo(nx + 40, ny); ctx.lineTo(nx - 60, ny - 9); ctx.lineTo(nx - 60, ny + 9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d9e2d6'; ctx.font = '700 30px Jost, sans-serif'; ctx.fillText(Course.regime(M), 24, 46);
+    ctx.font = '600 14px Jost, sans-serif'; ctx.fillStyle = '#8e9c93'; ctx.fillText(mu ? 'Mach cone: the faster you go, the narrower it gets' : 'Below Mach 1, waves run ahead of you', 24, 70);
+    // ladder with marker
+    const x0 = 30, x1 = W - 30, lo = Math.log10(0.3), hi = Math.log10(40), X = (m) => x0 + (Math.log10(m) - lo) / (hi - lo) * (x1 - x0), y = 260;
+    BANDS.forEach(([a, b, c, l]) => { ctx.fillStyle = c; ctx.fillRect(X(a), y, X(b) - X(a), 22); ctx.fillStyle = '#0b1014'; ctx.font = '600 11px Jost, sans-serif'; ctx.textAlign = 'center'; if (X(b) - X(a) > 60) ctx.fillText(l, (X(a) + X(b)) / 2, y + 15); });
+    ctx.textAlign = 'left';
+    const mx = X(Math.min(39.9, Math.max(0.3, M)));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(mx, y - 4); ctx.lineTo(mx - 8, y - 18); ctx.lineTo(mx + 8, y - 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8e9c93'; ctx.font = '600 12px Jost, sans-serif';
+    [0.5, 1, 2, 5, 10, 20, 30].forEach((m) => { ctx.textAlign = 'center'; ctx.fillText('M' + m, X(m), y + 40); }); ctx.textAlign = 'left';
+  }
+  ['sM', 'sH'].forEach((id) => $(id).addEventListener('input', update));
+  update();
+
+  // Mach ladder graphic with real flights
+  (function () {
+    const svg = $('gLadder');
+    S(svg, 'rect', { width: 760, height: 250, fill: '#f4efe3' });
+    const x0 = 40, x1 = 720, lo = Math.log10(0.3), hi = Math.log10(40), X = (m) => x0 + (Math.log10(m) - lo) / (hi - lo) * (x1 - x0);
+    BANDS.forEach(([a, b, c, l]) => {
+      S(svg, 'rect', { x: X(a), y: 150, width: X(b) - X(a), height: 34, fill: c });
+      if (X(b) - X(a) > 50) S(svg, 'text', Object.assign({ x: (X(a) + X(b)) / 2, y: 172, 'font-size': 12, 'text-anchor': 'middle', fill: '#1f2328', 'font-weight': 600 }, J), l);
+    });
+    [0.5, 1, 2, 5, 10, 20, 30].forEach((m) => S(svg, 'text', Object.assign({ x: X(m), y: 205, 'font-size': 12, 'text-anchor': 'middle', fill: '#5a4a20' }, J), 'M' + m));
+    [[0.85, 'Airliner'], [2.0, 'Concorde'], [6.7, 'X-15 (1967)'], [9.6, 'X-43A (2004)'], [25, 'Orbital re-entry'], [32, 'Lunar return']].forEach(([m, l], i) => {
+      const yy = 40 + (i % 2) * 44;
+      S(svg, 'line', { x1: X(m), y1: yy + 6, x2: X(m), y2: 150, stroke: '#1f2328', 'stroke-width': 1.5 });
+      S(svg, 'circle', { cx: X(m), cy: yy, r: 6, fill: '#1f2328' });
+      S(svg, 'text', Object.assign({ x: X(m), y: yy - 10, 'font-size': 12, 'text-anchor': 'middle', fill: '#1f2328', 'font-weight': 600 }, J), l);
+    });
+    S(svg, 'text', Object.assign({ x: 380, y: 236, 'font-size': 12, 'text-anchor': 'middle', fill: '#5a4a20' }, J), 'Mach number, log scale. The boundaries are conventions, not walls.');
+  })();
+
+  Course.more($('more'), 'what.html');
+})();
+</script>
+</body>
+</html>

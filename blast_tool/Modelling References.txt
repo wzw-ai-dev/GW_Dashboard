@@ -1,0 +1,34 @@
+How strong the blast is when it reaches the wall
+
+Kingery-Bulmash curves give pressure, impulse, duration and arrival time at any distance. They're fitted to decades of US Army test data and are the US DoD standard. I used Swisdak's published fits from the DDESB Blast Effects Computer report (DDESB TP-20). I checked them against that report's imperial-unit tables, and they agree within 0.4%.
+Explosives other than TNT are converted with standard TNT-equivalence factors. These are approximate, and UFC 3-340-02 Table 2-1 should be used to confirm them.
+A free-air burst uses the standard rule that a ground burst equals about 1.8× the charge in free air.
+
+How much the wall feels it (reflection)
+
+Kingery-Bulmash also gives the pressure and impulse when the blast hits the wall head-on.
+For parts of the wall hit at an angle, I used the oblique-reflection method from ConWep and LS-DYNA, the commercial and government codes protective engineers use.
+My simplification: the wall face is split into 24 × 24 patches. Each patch gets its own blast pulse with an idealised (Friedlander) waveform. Edge clearing, the suction phase after the pulse, and reflections from other surfaces are ignored.
+
+ow the whole wall bends and whether it fails
+
+Single-mass (SDOF) model from Biggs (1964) and UFC 3-340-02 Chapter 3. This is the standard screening method for blast-loaded walls.
+Wall strength and stiffness use UFC 3-340-02 formulas, including the strength gain under fast loading.
+For metal plates, plate stretching (membrane action) is added after Jones, Structural Impact.
+Damage levels come from the PDC-TR 06-08 / ASCE 59-11 support-rotation limits, approximately. You can edit them.
+My simplification: the wall is a single 3 m × 4 m panel that bends one way, between top and bottom supports. Real walls bend both ways and fail in more complex ways.
+
+4. Local damage near the charge (spall and breach)
+
+Concrete: UFC 3-340-02 §4-55, Eq. 4-178 to 4-181. These are empirical curves fitted to hundreds of spall and breach tests, and I confirmed them against a hand calculation. They're drawn as upper bounds of the test data, so they lean conservative.
+My extensions, not from any reference:
+UFC says whether the wall spalls or breaches, not how big the damage is. I estimate the hole and spall size by applying the UFC check across the wall face.
+Fragment speed uses UFC Eq. 4-185.
+Steel, armour plate and brick have no UFC spall or breach curve. For them I wrote a simplified estimate (a plug pushed by the blast, held back by the material's shear strength), which is uncalibrated.
+
+5. Fireball and heat
+
+Fireball size: DDESB/MSIAC test data for detonations.
+Heat reaching a point: the HSE fireball method.
+Burn radius: the DoD second-degree burn criterion.
+Limitation: the duration and heat output come from fuel-fireball models, so these results are labelled indicative.
