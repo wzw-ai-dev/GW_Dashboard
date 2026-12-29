@@ -1,0 +1,113 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 3 is about the biggest challenge of hypersonic flight: heat.": {
+   "file": "hyp103-heat-60a1b596c2.mp3",
+   "dur": 4.69
+  },
+  "Near the top of the speed range, the air around a vehicle can get hotter than the surface of the Sun.": {
+   "file": "hyp103-heat-62e9ccf821.mp3",
+   "dur": 6.31
+  },
+  "Most of this heat does not come from rubbing against the air, as many people think.": {
+   "file": "hyp103-heat-b40f4b6379.mp3",
+   "dur": 5.48
+  },
+  "It comes from squeezing the air. Pump up a bicycle tyre, and the pump gets warm.": {
+   "file": "hyp103-heat-9dd18f3f1f.mp3",
+   "dur": 6.9
+  },
+  "Squeeze any gas quickly, and its temperature rises.": {
+   "file": "hyp103-heat-8ebf15194d.mp3",
+   "dur": 4.14
+  },
+  "At the nose, the oncoming air is squeezed and brought almost to a stop.": {
+   "file": "hyp103-heat-49ce368084.mp3",
+   "dur": 4.57
+  },
+  "Its energy of motion turns into heat, right in front of the vehicle.": {
+   "file": "hyp103-heat-599775b735.mp3",
+   "dur": 4.81
+  },
+  "Rubbing in the thin layer of air next to the skin then adds more heat along the sides.": {
+   "file": "hyp103-heat-9a4abb4b0a.mp3",
+   "dur": 5.64
+  },
+  "Engineers estimate the heat with the temperature of the stopped air, called the stagnation temperature.": {
+   "file": "hyp103-heat-a24784b717.mp3",
+   "dur": 6.7
+  },
+  "High up, where the air is about minus 50 degrees Celsius, Mach 2 gives about 125 degrees.": {
+   "file": "hyp103-heat-d33f25fd76.mp3",
+   "dur": 8.21
+  },
+  "Mach 5 gives about 1,050 degrees, as hot as molten lava.": {
+   "file": "hyp103-heat-409ea1a039.mp3",
+   "dur": 5.7
+  },
+  "Mach 10 gives over 4,000 degrees, far hotter than melting steel.": {
+   "file": "hyp103-heat-287a674c25.mp3",
+   "dur": 5.36
+  },
+  "The temperature rise grows with the square of the speed. Double the speed, and it rises about four times.": {
+   "file": "hyp103-heat-832af5440e.mp3",
+   "dur": 8.36
+  },
+  "The rate at which heat flows into the nose grows even faster, about eight times.": {
+   "file": "hyp103-heat-4bd38a1d10.mp3",
+   "dur": 5.71
+  },
+  "Air this hot starts to change. Air is mostly nitrogen and oxygen molecules.": {
+   "file": "hyp103-heat-a8781d2833.mp3",
+   "dur": 6.82
+  },
+  "Above about 500 degrees, the molecules start to vibrate strongly.": {
+   "file": "hyp103-heat-3f517f72eb.mp3",
+   "dur": 5.27
+  },
+  "Above about 1,700 degrees, oxygen molecules start to break apart into single atoms.": {
+   "file": "hyp103-heat-8effea986c.mp3",
+   "dur": 7.75
+  },
+  "Above about 3,700 degrees, nitrogen molecules start to break apart too.": {
+   "file": "hyp103-heat-7a3f947911.mp3",
+   "dur": 6.47
+  },
+  "And near 9,000 degrees, electrons are knocked off the atoms, and the air glows.": {
+   "file": "hyp103-heat-04778a3660.mp3",
+   "dur": 6.08
+  },
+  "This glowing, electrically charged gas is called a plasma.": {
+   "file": "hyp103-heat-9991288626.mp3",
+   "dur": 4.47
+  },
+  "Spacecraft returning from orbit fly inside a sheath of it for several minutes.": {
+   "file": "hyp103-heat-f3030d7fe6.mp3",
+   "dur": 5.36
+  },
+  "Breaking molecules apart soaks up energy, so real air runs cooler than the simple estimate. But it is no longer ordinary air.": {
+   "file": "hyp103-heat-757cb24e61.mp3",
+   "dur": 9.42
+  },
+  "A thermal view shows where the heat lands on our research glider.": {
+   "file": "hyp103-heat-3773246a1a.mp3",
+   "dur": 4.56
+  },
+  "The nose and the front edges of the wings get the hottest. The sharper the edge, the hotter it gets.": {
+   "file": "hyp103-heat-01b916f27e.mp3",
+   "dur": 7.32
+  },
+  "Further back, the skin is cooler, but still very hot.": {
+   "file": "hyp103-heat-da50bae032.mp3",
+   "dur": 4.24
+  },
+  "Time matters too. The longer a vehicle flies this fast, the deeper the heat soaks in.": {
+   "file": "hyp103-heat-fafe1eb881.mp3",
+   "dur": 7.09
+  },
+  "Topic 4 looks at how vehicles survive the heat. First, try the heat calculator below.": {
+   "file": "hyp103-heat-d3004ffe34.mp3",
+   "dur": 6.63
+  }
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 7 looks at the history of hypersonic flight, and where it is heading.": {
+   "file": "hyp103-history-8530f5a761.mp3",
+   "dur": 5.5
+  },
+  "In about 20 years, people went from just beating the speed of sound to coming home from the Moon.": {
+   "file": "hyp103-history-6e6a75ddb1.mp3",
+   "dur": 5.82
+  },
+  "Each pillar is one milestone flight. The taller the pillar, the faster it flew.": {
+   "file": "hyp103-history-61e0904e31.mp3",
+   "dur": 6.51
+  },
+  "The gold sheet marks Mach 5. Anything poking through it flew at hypersonic speed.": {
+   "file": "hyp103-history-652b8f0956.mp3",
+   "dur": 6.61
+  },
+  "1947. The Bell X-1 rocket plane became the first piloted aircraft to fly faster than sound.": {
+   "file": "hyp103-history-323c2a6c15.mp3",
+   "dur": 9.0
+  },
+  "1961. Yuri Gagarin orbited the Earth. His return through the air was the first crewed hypersonic flight.": {
+   "file": "hyp103-history-8802e8519b.mp3",
+   "dur": 9.95
+  },
+  "1967. The X-15 rocket plane reached Mach 6.7. It is still the record for a crewed, powered aircraft.": {
+   "file": "hyp103-history-e909d5dc75.mp3",
+   "dur": 11.25
+  },
+  "Its skin was scorched by the heat, the problem we met in Topic 3.": {
+   "file": "hyp103-history-4fb7bc2596.mp3",
+   "dur": 5.11
+  },
+  "1969. The Apollo 10 crew came home from the Moon at almost 40,000 km/h. No humans have gone faster.": {
+   "file": "hyp103-history-17f0f02817.mp3",
+   "dur": 11.06
+  },
+  "1981. The Space Shuttle became the first winged spacecraft to glide home from orbit.": {
+   "file": "hyp103-history-735be174e0.mp3",
+   "dur": 7.54
+  },
+  "It entered the air at about Mach 25, protected by thousands of heat-shield tiles.": {
+   "file": "hyp103-history-e06432d1cc.mp3",
+   "dur": 6.01
+  },
+  "2004. The small X-43A flew at almost Mach 10 on scramjet power, for about 10 seconds.": {
+   "file": "hyp103-history-6cd59434e6.mp3",
+   "dur": 8.47
+  },
+  "2006. The Stardust capsule brought comet dust home at about 46,000 km/h, faster than any spacecraft before it.": {
+   "file": "hyp103-history-c279958e5e.mp3",
+   "dur": 10.3
+  },
+  "2013. The X-51A kept its scramjet burning for about three and a half minutes, at just over Mach 5.": {
+   "file": "hyp103-history-9725301700.mp3",
+   "dur": 9.15
+  },
+  "Notice the pattern. Capsules and gliders fly hypersonic only on the way down, with no engine running.": {
+   "file": "hyp103-history-8f812c5e06.mp3",
+   "dur": 8.36
+  },
+  "Flying that fast on an air-breathing engine is much harder, and has lasted only seconds to minutes.": {
+   "file": "hyp103-history-d2dbf5a3e7.mp3",
+   "dur": 7.19
+  },
+  "So what comes next? Engineers are working on three big ideas.": {
+   "file": "hyp103-history-137e0dc6da.mp3",
+   "dur": 5.96
+  },
+  "First, spaceplanes that can fly again and again, instead of being used only once.": {
+   "file": "hyp103-history-cddca229cc.mp3",
+   "dur": 6.28
+  },
+  "Second, better materials and engines, so that hypersonic flight can last for hours, not minutes.": {
+   "file": "hyp103-history-62a5572ca4.mp3",
+   "dur": 7.13
+  },
+  "Third, exploring other worlds. Every capsule landing on Mars must survive a hypersonic entry first.": {
+   "file": "hyp103-history-050b51cb82.mp3",
+   "dur": 8.21
+  },
+  "In 2021, the Perseverance rover entered the thin air of Mars at about 19,500 km/h.": {
+   "file": "hyp103-history-7b60627ed9.mp3",
+   "dur": 8.63
+  },
+  "That is the end of GW 103. You have learned what hypersonic means, and why shock waves form.": {
+   "file": "hyp103-history-44fecaba37.mp3",
+   "dur": 8.62
+  },
+  "You saw why the air gets so hot, how vehicles survive it, which engines work, and how they fly.": {
+   "file": "hyp103-history-a323d22f01.mp3",
+   "dur": 6.9
+  },
+  "Below the video, explore the milestones yourself, and compare their speeds.": {
+   "file": "hyp103-history-91925ef394.mp3",
+   "dur": 5.75
+  }
+ }
+}

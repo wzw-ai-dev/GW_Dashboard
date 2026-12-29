@@ -1,0 +1,109 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 2 is about shock waves: sudden, sharp changes in the air around anything flying faster than sound.": {
+   "file": "hyp103-shocks-c5d48390d9.mp3",
+   "dur": 7.52
+  },
+  "At hypersonic speed, shock waves shape almost everything about a flight.": {
+   "file": "hyp103-shocks-b16854be96.mp3",
+   "dur": 4.96
+  },
+  "Here is a blunt body in a wind tunnel, with air flowing slower than sound.": {
+   "file": "hyp103-shocks-ee1e3f92db.mp3",
+   "dur": 5.13
+  },
+  "Pressure waves run ahead of the body and warn the air that it is coming.": {
+   "file": "hyp103-shocks-199de05d6a.mp3",
+   "dur": 4.61
+  },
+  "So the air starts to move aside smoothly, well before it reaches the nose.": {
+   "file": "hyp103-shocks-ac3adeadc0.mp3",
+   "dur": 5.17
+  },
+  "Now speed the air up past the speed of sound. The warning can no longer get ahead.": {
+   "file": "hyp103-shocks-111128a958.mp3",
+   "dur": 6.29
+  },
+  "The air has no time to prepare, so it changes all at once, across a shock wave.": {
+   "file": "hyp103-shocks-d713d64bfc.mp3",
+   "dur": 6.09
+  },
+  "Across the shock, the air suddenly becomes slower, denser, hotter and higher in pressure.": {
+   "file": "hyp103-shocks-69cc2e1d07.mp3",
+   "dur": 6.5
+  },
+  "A shock wave is thinner than a sheet of paper.": {
+   "file": "hyp103-shocks-fd90b05a75.mp3",
+   "dur": 3.18
+  },
+  "Now picture a sharp ramp, called a wedge, with air rushing at it faster than sound.": {
+   "file": "hyp103-shocks-18e81083ab.mp3",
+   "dur": 6.2
+  },
+  "The air must turn to follow the surface, and it turns at a shock that starts at the sharp tip.": {
+   "file": "hyp103-shocks-f2a087a04b.mp3",
+   "dur": 5.6
+  },
+  "This angled shock is called an oblique shock. Behind it, the air flows along the surface.": {
+   "file": "hyp103-shocks-48942383d3.mp3",
+   "dur": 7.05
+  },
+  "Keep the same 10 degree wedge, and speed the air up.": {
+   "file": "hyp103-shocks-e83c7e1a2a.mp3",
+   "dur": 4.29
+  },
+  "At Mach 2, the shock leans out at about 39 degrees.": {
+   "file": "hyp103-shocks-c280e63dcb.mp3",
+   "dur": 4.6
+  },
+  "At Mach 5, it is about 19 degrees. At Mach 10, only about 14.": {
+   "file": "hyp103-shocks-968d385adf.mp3",
+   "dur": 7.37
+  },
+  "The shock folds down close to the surface. The squeezed, hot air between them is called the shock layer.": {
+   "file": "hyp103-shocks-b4c4b98bc2.mp3",
+   "dur": 7.32
+  },
+  "In simple theory, even a very strong shock can only make the air about six times denser.": {
+   "file": "hyp103-shocks-4a3184e5b1.mp3",
+   "dur": 6.18
+  },
+  "But its temperature keeps on rising as the speed goes up.": {
+   "file": "hyp103-shocks-e2c62bde54.mp3",
+   "dur": 4.04
+  },
+  "Now back to the blunt body, this time at Mach 6.": {
+   "file": "hyp103-shocks-8e25616fa6.mp3",
+   "dur": 4.0
+  },
+  "Air cannot turn around a rounded nose in one sharp step, so the shock stands off in front of it.": {
+   "file": "hyp103-shocks-cc15b59dcd.mp3",
+   "dur": 6.78
+  },
+  "This curved shock is called a bow shock, like the wave in front of a ship.": {
+   "file": "hyp103-shocks-a75883b6df.mp3",
+   "dur": 4.65
+  },
+  "Right at the front, the air is brought almost to a stop, and it gets extremely hot.": {
+   "file": "hyp103-shocks-24d931758d.mp3",
+   "dur": 5.84
+  },
+  "Topic 4 shows why a blunt nose can still be a good idea.": {
+   "file": "hyp103-shocks-77e5895a3d.mp3",
+   "dur": 4.26
+  },
+  "Shock waves are invisible, but they bend light a little as it passes through them.": {
+   "file": "hyp103-shocks-9efde84e83.mp3",
+   "dur": 5.21
+  },
+  "Wind tunnels use a method called schlieren photography to make them show up as lines.": {
+   "file": "hyp103-shocks-50f4134628.mp3",
+   "dur": 5.55
+  },
+  "Below the video, try the wedge yourself and see how the shock changes.": {
+   "file": "hyp103-shocks-9712b7de55.mp3",
+   "dur": 4.93
+  }
+ }
+}
