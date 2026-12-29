@@ -1,0 +1,101 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 4 is about surviving the heat.": {
+   "file": "hyp103-survive-5776b7663c.mp3",
+   "dur": 2.89
+  },
+  "The heat cannot be avoided, but engineers have clever ways to manage it.": {
+   "file": "hyp103-survive-87f02a5366.mp3",
+   "dur": 5.26
+  },
+  "The first surprise came in the 1950s. A sharp nose is not always the coolest choice.": {
+   "file": "hyp103-survive-a7830634aa.mp3",
+   "dur": 7.95
+  },
+  "A sharp nose keeps the shock close, and the hot air sits right against a tiny tip.": {
+   "file": "hyp103-survive-522bdcd99f.mp3",
+   "dur": 5.62
+  },
+  "A blunt, rounded nose pushes the shock out in front of it.": {
+   "file": "hyp103-survive-fffb1a3004.mp3",
+   "dur": 4.28
+  },
+  "Much of the heat then stays in the air and flows past, instead of soaking into the vehicle.": {
+   "file": "hyp103-survive-3869044d16.mp3",
+   "dur": 6.04
+  },
+  "Make the nose radius four times bigger, and the heating rate at the tip roughly halves.": {
+   "file": "hyp103-survive-0064f68834.mp3",
+   "dur": 5.75
+  },
+  "The price is more drag. So designers round off noses and edges just enough, and no more.": {
+   "file": "hyp103-survive-0dd51cf1a3.mp3",
+   "dur": 7.09
+  },
+  "Next, protecting the surface. Engineers test sample materials in jets of extremely hot gas.": {
+   "file": "hyp103-survive-982e6eef79.mp3",
+   "dur": 8.18
+  },
+  "The simplest idea is a heat sink: a thick piece of metal that soaks up the heat.": {
+   "file": "hyp103-survive-2ece776e4f.mp3",
+   "dur": 5.66
+  },
+  "It works for short flights, but it is heavy, and it slowly fills up with heat.": {
+   "file": "hyp103-survive-723517a4ba.mp3",
+   "dur": 5.48
+  },
+  "An ablative shield chars and wears away slowly, carrying the heat off with it.": {
+   "file": "hyp103-survive-b1c842fa0e.mp3",
+   "dur": 5.19
+  },
+  "Capsules returning from the Moon used this. It works once, and then the shield is replaced.": {
+   "file": "hyp103-survive-3d3cfc7f65.mp3",
+   "dur": 7.32
+  },
+  "Insulating tiles are made of light ceramic fibres that let very little heat through.": {
+   "file": "hyp103-survive-6448ad7f04.mp3",
+   "dur": 5.46
+  },
+  "The surface can glow white-hot, while the structure just underneath stays cool.": {
+   "file": "hyp103-survive-c77ef04dd4.mp3",
+   "dur": 4.94
+  },
+  "A hot structure lets the skin itself get red-hot, and glow the heat away as light.": {
+   "file": "hyp103-survive-fc3b490b2e.mp3",
+   "dur": 5.54
+  },
+  "Hot things glow very strongly. Double the temperature, and the glow carries away 16 times the heat.": {
+   "file": "hyp103-survive-8d793c451b.mp3",
+   "dur": 8.05
+  },
+  "Active cooling pumps a liquid through channels just behind the skin.": {
+   "file": "hyp103-survive-f2a981f6d3.mp3",
+   "dur": 4.24
+  },
+  "The liquid picks up the heat and carries it away. Often, the liquid is the fuel itself.": {
+   "file": "hyp103-survive-d3d273094f.mp3",
+   "dur": 6.59
+  },
+  "A real vehicle mixes these ideas, matching each part to the heat it sees.": {
+   "file": "hyp103-survive-37f4f69ca0.mp3",
+   "dur": 5.1
+  },
+  "The nose and leading edges, the hottest parts, use special carbon or ceramic materials.": {
+   "file": "hyp103-survive-640ce3462a.mp3",
+   "dur": 6.79
+  },
+  "Large hot areas use insulating tiles or blankets. Cooler areas can use high-temperature metals.": {
+   "file": "hyp103-survive-d772b1188a.mp3",
+   "dur": 7.87
+  },
+  "Every kilogram counts, so engineers use just enough protection, and no more.": {
+   "file": "hyp103-survive-018a223175.mp3",
+   "dur": 5.63
+  },
+  "Below the video, try changing the nose shape, and see what happens to heating and drag.": {
+   "file": "hyp103-survive-84b623e06a.mp3",
+   "dur": 5.85
+  }
+ }
+}

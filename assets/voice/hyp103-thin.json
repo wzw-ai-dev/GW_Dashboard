@@ -1,0 +1,97 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 6 is about flying in hot, thin air.": {
+   "file": "hyp103-thin-90bf4e9e53.mp3",
+   "dur": 3.96
+  },
+  "High up, the air is very thin, and at these speeds it behaves in unusual ways.": {
+   "file": "hyp103-thin-b2ea49e1b0.mp3",
+   "dur": 6.0
+  },
+  "At 30 kilometres up, the air is only about one and a half percent as dense as at sea level.": {
+   "file": "hyp103-thin-c81da5f8bd.mp3",
+   "dur": 6.57
+  },
+  "Wings make lift by pushing air down. Thin air means much less air to push.": {
+   "file": "hyp103-thin-0b547882aa.mp3",
+   "dur": 5.98
+  },
+  "Lift grows with the air density, and with the square of the speed.": {
+   "file": "hyp103-thin-ebd51a9dcb.mp3",
+   "dur": 4.69
+  },
+  "So in air 60 times thinner, a vehicle needs nearly 8 times the speed to make the same lift.": {
+   "file": "hyp103-thin-a16a585e5e.mp3",
+   "dur": 6.76
+  },
+  "At hypersonic speed, the air hits the underside almost like a stream of tiny particles.": {
+   "file": "hyp103-thin-1a408b5181.mp3",
+   "dur": 6.2
+  },
+  "Tilt the underside up a little, and the air piles up beneath it. That high pressure gives lift.": {
+   "file": "hyp103-thin-9dd14af4f9.mp3",
+   "dur": 6.59
+  },
+  "The top surface is sheltered, and does very little.": {
+   "file": "hyp103-thin-639f762a89.mp3",
+   "dur": 3.74
+  },
+  "Engineers compare the lift with the drag. This is called the lift to drag ratio.": {
+   "file": "hyp103-thin-efe18a1a97.mp3",
+   "dur": 6.53
+  },
+  "An airliner makes about 17 times more lift than drag. Concorde, at Mach 2, made about 7.": {
+   "file": "hyp103-thin-45ccef41fc.mp3",
+   "dur": 8.17
+  },
+  "Shock waves add so much drag that a good hypersonic shape manages only about 4 to 6.": {
+   "file": "hyp103-thin-5c265b88ed.mp3",
+   "dur": 6.37
+  },
+  "One clever shape is called a waverider.": {
+   "file": "hyp103-thin-095fc04cb3.mp3",
+   "dur": 3.01
+  },
+  "Its shock wave sits right along its sharp front edges, like a lid.": {
+   "file": "hyp103-thin-5f8ad014e2.mp3",
+   "dur": 4.98
+  },
+  "High-pressure air is trapped underneath, so the vehicle rides on its own shock wave, like a surfer.": {
+   "file": "hyp103-thin-c048542074.mp3",
+   "dur": 6.7
+  },
+  "Steering changes too. In thicker air, small flaps at the back still work well.": {
+   "file": "hyp103-thin-9365b05559.mp3",
+   "dur": 6.6
+  },
+  "Very high up there is too little air for flaps, so spacecraft use small thruster jets instead.": {
+   "file": "hyp103-thin-3eb844e91c.mp3",
+   "dur": 6.28
+  },
+  "Hot air brings one more problem. Remember the plasma from Topic 3?": {
+   "file": "hyp103-thin-8e4dd8fecd.mp3",
+   "dur": 5.81
+  },
+  "A plasma blocks radio waves, so for a while the vehicle cannot talk to the ground.": {
+   "file": "hyp103-thin-540db1241f.mp3",
+   "dur": 5.78
+  },
+  "This is called radio blackout. Apollo capsules lost contact for several minutes on the way home.": {
+   "file": "hyp103-thin-3759fc8910.mp3",
+   "dur": 7.24
+  },
+  "As the vehicle slows down and the air cools, the plasma fades and the radio comes back.": {
+   "file": "hyp103-thin-c59f8186f9.mp3",
+   "dur": 6.37
+  },
+  "Topic 7 looks back at the history of hypersonic flight, and where it is heading.": {
+   "file": "hyp103-thin-9ca3328f49.mp3",
+   "dur": 5.46
+  },
+  "Below the video, try the lift calculator, and see how much speed you need in thin air.": {
+   "file": "hyp103-thin-e489bd372f.mp3",
+   "dur": 5.77
+  }
+ }
+}

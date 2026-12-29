@@ -1,0 +1,77 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Welcome to GW 102. This lesson is about radar, and how it detects objects.": {
+   "file": "rf102-what-f7a07294b1.mp3",
+   "dur": 7.85
+  },
+  "This is a surveillance radar, keeping watch over a stretch of coast.": {
+   "file": "rf102-what-5b5d2fa0d0.mp3",
+   "dur": 5.11
+  },
+  "Radar stands for radio detection and ranging.": {
+   "file": "rf102-what-e594fb1de6.mp3",
+   "dur": 3.64
+  },
+  "It sends out short bursts of radio waves, like a shout into the distance.": {
+   "file": "rf102-what-ef53929921.mp3",
+   "dur": 5.34
+  },
+  "When the waves hit an object, a small part bounces back as an echo.": {
+   "file": "rf102-what-2448144317.mp3",
+   "dur": 5.4
+  },
+  "The radar listens for these echoes, and uses them to find the object.": {
+   "file": "rf102-what-6d2a1ee43b.mp3",
+   "dur": 4.99
+  },
+  "As the antenna turns, echoes from all around build up a map on the radar screen.": {
+   "file": "rf102-what-5dbf5fc7f1.mp3",
+   "dur": 5.63
+  },
+  "Radio waves travel at the speed of light, so echoes return almost instantly.": {
+   "file": "rf102-what-89259f9de7.mp3",
+   "dur": 5.56
+  },
+  "Radar brings its own energy, so it works by day and by night.": {
+   "file": "rf102-what-2f37ee7f43.mp3",
+   "dur": 4.76
+  },
+  "Radio waves also pass through cloud, haze and smoke that would block a camera.": {
+   "file": "rf102-what-6c0517dfbb.mp3",
+   "dur": 5.48
+  },
+  "And radar can tell how far away an object is, not just which way it lies.": {
+   "file": "rf102-what-8987361a80.mp3",
+   "dur": 5.18
+  },
+  "Radar is used all around us to keep watch.": {
+   "file": "rf102-what-bcb82ef6fa.mp3",
+   "dur": 3.64
+  },
+  "Weather radar sees rain and storms coming.": {
+   "file": "rf102-what-c43af510bf.mp3",
+   "dur": 3.52
+  },
+  "Ships use it to find their way and to avoid each other.": {
+   "file": "rf102-what-3227818185.mp3",
+   "dur": 3.74
+  },
+  "Air traffic control uses it to keep aircraft safely apart.": {
+   "file": "rf102-what-de91474789.mp3",
+   "dur": 4.46
+  },
+  "And coastguards use it to watch the sea and to find people in trouble.": {
+   "file": "rf102-what-baf2328222.mp3",
+   "dur": 4.89
+  },
+  "Radar: send out radio waves, listen for the echoes, and build a picture.": {
+   "file": "rf102-what-e991540175.mp3",
+   "dur": 5.73
+  },
+  "Next, we look inside the radar at the parts that make this work.": {
+   "file": "rf102-what-a0e23e93e5.mp3",
+   "dur": 4.31
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 1 asks a simple question: what does hypersonic mean?": {
+   "file": "hyp103-what-574efd8365.mp3",
+   "dur": 4.69
+  },
+  "In short, it means flying faster than about five times the speed of sound.": {
+   "file": "hyp103-what-714a1de7eb.mp3",
+   "dur": 5.51
+  },
+  "Sound travels through the air as a pressure wave, rippling outward in every direction.": {
+   "file": "hyp103-what-ab140e23c3.mp3",
+   "dur": 5.7
+  },
+  "Near sea level, it moves about 340 metres every second.": {
+   "file": "hyp103-what-5dc439ccc0.mp3",
+   "dur": 5.26
+  },
+  "Higher up, the air is colder, and sound travels more slowly.": {
+   "file": "hyp103-what-39534de895.mp3",
+   "dur": 4.99
+  },
+  "About 11 kilometres up, where airliners cruise, it is closer to 295 metres per second.": {
+   "file": "hyp103-what-c6a3fe7f7b.mp3",
+   "dur": 8.0
+  },
+  "The Mach number compares your speed with the speed of sound around you.": {
+   "file": "hyp103-what-c81559d647.mp3",
+   "dur": 4.36
+  },
+  "Mach number equals your speed divided by the local speed of sound.": {
+   "file": "hyp103-what-467c2167d7.mp3",
+   "dur": 4.38
+  },
+  "So 1,500 metres per second, where sound travels at 300, is Mach 5.": {
+   "file": "hyp103-what-f756a6a72b.mp3",
+   "dur": 7.22
+  },
+  "Below Mach 1, the sound waves run ahead of an aircraft, so the air can move aside early.": {
+   "file": "hyp103-what-6c55d68da3.mp3",
+   "dur": 6.49
+  },
+  "At Mach 1, the aircraft keeps up with its own waves, and they pile up at the nose.": {
+   "file": "hyp103-what-a988d882ee.mp3",
+   "dur": 6.28
+  },
+  "Above Mach 1, it outruns its own sound, and the waves trail behind in a cone.": {
+   "file": "hyp103-what-7e5125a049.mp3",
+   "dur": 5.73
+  },
+  "The faster it flies, the narrower that cone becomes. At Mach 5, it is very slim.": {
+   "file": "hyp103-what-11f3cd4e75.mp3",
+   "dur": 7.41
+  },
+  "Engineers group speeds into bands.": {
+   "file": "hyp103-what-3dac574e83.mp3",
+   "dur": 3.25
+  },
+  "Subsonic, below about Mach 0.8, like an airliner.": {
+   "file": "hyp103-what-b792a358ae.mp3",
+   "dur": 5.03
+  },
+  "Transonic, around Mach 1, where some of the air flows faster than sound and some slower.": {
+   "file": "hyp103-what-7923f8e8e0.mp3",
+   "dur": 6.73
+  },
+  "Supersonic, up to Mach 5, like Concorde at about Mach 2.": {
+   "file": "hyp103-what-6d96d7f07b.mp3",
+   "dur": 5.08
+  },
+  "Hypersonic, above Mach 5, like research rocket planes and spacecraft returning to Earth.": {
+   "file": "hyp103-what-daab4e891e.mp3",
+   "dur": 6.9
+  },
+  "High in the sky, Mach 5 is about 1.5 kilometres every second.": {
+   "file": "hyp103-what-d7c85f0eaf.mp3",
+   "dur": 5.62
+  },
+  "That is about 90 kilometres every minute.": {
+   "file": "hyp103-what-e3e9a0a0d8.mp3",
+   "dur": 3.31
+  },
+  "In that same minute, an airliner covers about 15 kilometres, and Concorde about 35.": {
+   "file": "hyp103-what-7de79a86dc.mp3",
+   "dur": 7.36
+  },
+  "Mach 5 is a rule of thumb, not a wall.": {
+   "file": "hyp103-what-648d89d3ff.mp3",
+   "dur": 3.6
+  },
+  "Around this speed, shock waves hug the body, and the air near it gets extremely hot.": {
+   "file": "hyp103-what-7000d7c1e9.mp3",
+   "dur": 5.72
+  },
+  "The air can even start to change chemically. That is what makes hypersonic flight different.": {
+   "file": "hyp103-what-0751bdc278.mp3",
+   "dur": 6.61
+  },
+  "Later topics look at each of these in turn.": {
+   "file": "hyp103-what-bb0f6f6577.mp3",
+   "dur": 3.17
+  }
+ }
+}
