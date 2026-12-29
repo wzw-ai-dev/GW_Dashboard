@@ -7140,7 +7140,7 @@ CLASSES = [  # each class gets its own page; lesson content is a placeholder for
      "desc": "How a radar sends out radio waves and listens for echoes to keep watch over sea and sky."},
     {"slug": "hypersonics", "code": "GW 103", "name": "Hypersonics", "icon": "arrow", "tag": "7 topics · 3D clips",
      "desc": "Flight above Mach 5: what it is, how it works and why it is different. Topics: the Mach number, "
-             "how fast Mach 5 really is, shock waves, the heat problem, surviving it, engines, flying in thin air, and its history and future."},
+             "how fast Mach 5 really is, shock waves, the heat problem, surviving it, engines, flying in thin air, and the main types of hypersonic missile."},
 ]
 CLASS_BY_SLUG = {c["slug"]: c for c in CLASSES}
 COURSE_DIRS = {  # classes with real course content: a folder of static pages, served at /university/<slug>/
@@ -7521,7 +7521,8 @@ _CLIP_CSS = r"""
 .sim-meter{display:block;height:8px;border-radius:4px;background:#34434b;overflow:hidden}.sim-meter i{display:block;height:100%;width:0;background:#e3b34a}
 h3.sim-h{margin:30px 0 0;font:800 1.4rem/32px var(--display);color:#1f3a5a}
 .cl-chap{flex:none;color:#e3b34a;letter-spacing:.14em;text-transform:uppercase}
-@media (max-width:640px){.cl-stage{aspect-ratio:4/5}.cl-pip{width:48%;top:auto;bottom:22%}.cl-inset{top:5%;bottom:auto}.cl-chap,.cl-ctrl .cl-restart{display:none}.cl-ctrl{gap:8px;padding:8px}.clip{transform:none}}
+@media (min-width:641px){[data-try="hyp103-7"] .sim-read{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.sim-read{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-stage{aspect-ratio:4/5}.cl-pip{width:48%;top:auto;bottom:22%}.cl-inset{top:5%;bottom:auto}.cl-chap,.cl-ctrl .cl-restart{display:none}.cl-ctrl{gap:8px;padding:8px}.clip{transform:none}}
 """
 
 
@@ -7628,7 +7629,7 @@ HYP_TOPICS = [  # GW 103, built the same way as GW 101; the older interactive pa
     ("hyp103-survive", "Topic 4 · Surviving the heat", "hyp103_survive.js"),
     ("hyp103-engines", "Topic 5 · Engines at hypersonic speed", "hyp103_engines.js"),
     ("hyp103-thin", "Topic 6 · Flying in hot, thin air", "hyp103_thin.js"),
-    ("hyp103-history", "Topic 7 · History and future", "hyp103_history.js"),
+    ("hyp103-types", "Topic 7 · Types of hypersonic missile", "hyp103_types.js"),
 ]
 
 
@@ -7768,21 +7769,23 @@ def _hyp_try6_html():
         '</div></section>')
 
 def _hyp_try7_html():
-    """Markup for the GW 103 Topic 7 try-it-yourself (a milestone explorer); assets/hyp103_try7.js drives it."""
-    names = ["1947 Bell X-1", "1961 Vostok 1", "1967 X-15", "1969 Apollo 10", "1981 Space Shuttle", "2004 X-43A", "2006 Stardust", "2013 X-51A"]
-    btns = "".join(f'<button type="button" data-ev="{i}" aria-pressed="false">{n}</button>' for i, n in enumerate(names))
-    reads = [("yr", "Year"), ("n", "Flight"), ("v", "Peak speed"), ("ks", "In km per second"), ("x", "Compared with an airliner"),
-             ("trip", "London to Sydney at this speed")]
+    """Markup for the GW 103 Topic 7 try-it-yourself (flight paths of five types); assets/hyp103_try7.js drives it."""
+    names = ["Ballistic", "MaRV", "ALBM", "Glide vehicle", "Cruise missile"]
+    btns = "".join(f'<button type="button" data-ty="{i}" aria-pressed="false">{n}</button>' for i, n in enumerate(names))
+    reads = [("eng", "Engine on"), ("where", "Where it flies"), ("alt", "Greatest or usual height"), ("v", "Speed"), ("turn", "Can it change its path?"),
+             ("ex", "Public example")]
     return (
         '<h3 class="sim-h">Try it yourself</h3>'
-        '<p class="note">Pick a milestone flight, on the chart or with the buttons, and compare its speed with everyday travel. '
-        'An airliner takes about 21 hours to fly London to Sydney, with a stop.</p>'
-        '<section class="clip sim" data-try="hyp103-7" aria-label="Milestone explorer">'
-        '<div class="hyp-cvs"><canvas class="hyp-hist" role="img" '
-        'aria-label="Peak speed of milestone flights by year, on a log scale, with the hypersonic band shaded"></canvas></div>'
+        '<p class="note">Pick a type, then slide it along its path. Orange means an engine is running. '
+        'MaRV is short for manoeuvring re-entry vehicle, and ALBM for air-launched ballistic missile.</p>'
+        '<section class="clip sim" data-try="hyp103-7" aria-label="Hypersonic missile type explorer">'
+        '<div class="hyp-cvs"><canvas class="hyp-types" role="img" '
+        'aria-label="Sketch of the flight paths of five types of hypersonic missile, with the chosen one highlighted"></canvas></div>'
         '<div class="sim-ctrl">'
-        f'<label>Milestones <span class="sim-btns">{btns}</span><small>Or click a dot on the chart.</small></label>'
-        '<p class="note hyp-cap" aria-live="polite"></p>'
+        f'<div class="sim-btns" style="grid-column:1/-1">{btns}</div>'
+        '<label style="grid-column:1/-1">Point in the flight <output data-o="pos"></output>'
+        '<input type="range" data-k="pos" min="0" max="100" step="0.5" value="50"><small>From launch on the left to the end on the right.</small></label>'
+        '<p class="note hyp-cap" style="grid-column:1/-1;color:#d9e2d6" aria-live="polite"></p>'
         '<dl class="sim-read">' + "".join(f'<div><dt>{n}</dt><dd data-o="{k}"></dd></div>' for k, n in reads) + '</dl>'
         '</div></section>')
 
@@ -7792,7 +7795,7 @@ def hyp_lesson_page(c):
                                          "hyp103-heat": _hyp_try3_html(), "hyp103-survive": _hyp_try4_html(),
                                          "hyp103-engines": _hyp_try5_html(),
                                          "hyp103-thin": _hyp_try6_html(),
-                                         "hyp103-history": _hyp_try7_html()},
+                                         "hyp103-types": _hyp_try7_html()},
                         ["hyp103_try1.js", "hyp103_try2.js", "hyp103_try3.js", "hyp103_try4.js", "hyp103_try5.js", "hyp103_try6.js", "hyp103_try7.js"],
                         "Generic illustrative vehicles, not any real system. Simplified textbook physics from public sources.")
 

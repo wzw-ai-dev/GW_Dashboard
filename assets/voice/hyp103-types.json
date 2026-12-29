@@ -1,0 +1,117 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 7 looks at the main types of hypersonic missile, and how each one flies.": {
+   "file": "hyp103-types-dc31aa0082.mp3",
+   "dur": 5.9
+  },
+  "All of them can fly faster than Mach 5. What sets them apart is the path they take.": {
+   "file": "hyp103-types-00e3bee0f3.mp3",
+   "dur": 7.09
+  },
+  "We will follow five types, one at a time, from launch to the end of the flight.": {
+   "file": "hyp103-types-bbbce8c0ab.mp3",
+   "dur": 5.29
+  },
+  "The blue layer is the air. Above it is space, where fins have nothing to push on.": {
+   "file": "hyp103-types-fc17f65791.mp3",
+   "dur": 6.8
+  },
+  "Type 1 is the ballistic missile. A rocket pushes it up fast, then burns out within minutes.": {
+   "file": "hyp103-types-9c018c3879.mp3",
+   "dur": 7.47
+  },
+  "After that it coasts with no engine, like a thrown ball, high above the air.": {
+   "file": "hyp103-types-3462d5de18.mp3",
+   "dur": 5.41
+  },
+  "Then it falls back in. The longest-range types come down at more than Mach 20.": {
+   "file": "hyp103-types-ff1cc96b11.mp3",
+   "dur": 6.39
+  },
+  "This is the oldest type. Its smooth, curved path is the easiest one to predict.": {
+   "file": "hyp103-types-0bea5ee259.mp3",
+   "dur": 6.69
+  },
+  "Type 2 carries a manoeuvring re-entry vehicle, called a MaRV for short.": {
+   "file": "hyp103-types-1d8df73c72.mp3",
+   "dur": 4.78
+  },
+  "It starts just like Type 1. The difference comes at the end, when it is back in the air.": {
+   "file": "hyp103-types-a836970ab4.mp3",
+   "dur": 7.19
+  },
+  "Small fins or flaps let it change its path on the way down.": {
+   "file": "hyp103-types-ad95db2f53.mp3",
+   "dur": 4.42
+  },
+  "Type 3 is the air-launched ballistic missile, or ALBM. An aircraft carries it up and lets it go.": {
+   "file": "hyp103-types-b3e61e8eef.mp3",
+   "dur": 7.95
+  },
+  "It starts high up and already moving, in thinner air, so the same rocket can take it further.": {
+   "file": "hyp103-types-96c40ae422.mp3",
+   "dur": 5.94
+  },
+  "After that it flies much like Types 1 and 2. The main difference is where it starts.": {
+   "file": "hyp103-types-ebaa2d75a9.mp3",
+   "dur": 6.73
+  },
+  "Type 4 is the hypersonic glide vehicle. A rocket lifts it up, then lets it go.": {
+   "file": "hyp103-types-f6790b268b.mp3",
+   "dur": 6.74
+  },
+  "It has no engine of its own. It uses lift, from Topic 6, to glide through the upper air.": {
+   "file": "hyp103-types-8c9901711c.mp3",
+   "dur": 7.4
+  },
+  "It stays much lower than a long-range ballistic missile, and it can turn left or right on the way.": {
+   "file": "hyp103-types-f16682d88b.mp3",
+   "dur": 6.34
+  },
+  "The price is heat. It spends far longer in the air, so its skin must survive for much longer.": {
+   "file": "hyp103-types-1b3a10c86e.mp3",
+   "dur": 7.48
+  },
+  "Type 5 is the hypersonic cruise missile. It is the only one with its engine on for most of the flight.": {
+   "file": "hyp103-types-b7c8cdb0b5.mp3",
+   "dur": 7.59
+  },
+  "A rocket booster has to speed it up first, because a scramjet cannot start from rest.": {
+   "file": "hyp103-types-595f1610d7.mp3",
+   "dur": 6.28
+  },
+  "Then the scramjet from Topic 5 takes over, using oxygen from the air around it.": {
+   "file": "hyp103-types-99fbdcab64.mp3",
+   "dur": 6.25
+  },
+  "It needs air to breathe, so it flies low and level, roughly 20 to 30 kilometres up.": {
+   "file": "hyp103-types-4751cddf1f.mp3",
+   "dur": 6.47
+  },
+  "Here are all five together. Compare how high they go, and where the path is orange, with an engine running.": {
+   "file": "hyp103-types-9c9be07304.mp3",
+   "dur": 8.04
+  },
+  "The types can overlap. For example, an ALBM can also carry a manoeuvring vehicle.": {
+   "file": "hyp103-types-2aecfd40c0.mp3",
+   "dur": 6.97
+  },
+  "Many experts keep the name hypersonic weapon for Types 4 and 5, which fly mostly inside the air.": {
+   "file": "hyp103-types-86713c371f.mp3",
+   "dur": 7.84
+  },
+  "Ballistic missiles are just as fast, but they have been flying at these speeds since the 1950s.": {
+   "file": "hyp103-types-043fdb8041.mp3",
+   "dur": 7.27
+  },
+  "That is the end of GW 103. You now know what hypersonic means, and the main ways to fly that fast.": {
+   "file": "hyp103-types-21c0da2a37.mp3",
+   "dur": 8.93
+  },
+  "Below the video, pick a type, and move it along its path yourself.": {
+   "file": "hyp103-types-d2124408f2.mp3",
+   "dur": 4.96
+  }
+ }
+}

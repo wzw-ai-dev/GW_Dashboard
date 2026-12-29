@@ -33,7 +33,7 @@ const CUES = [
   [81, 85.5, 'A plasma blocks radio waves, so for a while the vehicle cannot talk to the ground.'],
   [85.5, 90, 'This is called radio blackout. Apollo capsules lost contact for several minutes on the way home.'],
   [90, 94.5, 'As the vehicle slows down and the air cools, the plasma fades and the radio comes back.'],
-  [94.5, 99, 'Topic 7 looks back at the history of hypersonic flight, and where it is heading.'],
+  [94.5, 99, 'Topic 7 puts it all together, with the main types of hypersonic missile.'],
   [99, 103.6, 'Below the video, try the lift calculator, and see how much speed you need in thin air.'],
 ];
 const TITLES = [
