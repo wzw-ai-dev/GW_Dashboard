@@ -1,9 +1,9 @@
 {
  "voice": "en_US-joe-medium",
  "lines": {
-  "Topic 7 looks at the main types of hypersonic missile, and how each one flies.": {
-   "file": "hyp103-types-dc31aa0082.mp3",
-   "dur": 5.9
+  "Topic 2 looks at the main types of hypersonic missile, and how each one flies.": {
+   "file": "hyp103-types-46c6967b5e.mp3",
+   "dur": 5.7
   },
   "All of them can fly faster than Mach 5. What sets them apart is the path they take.": {
    "file": "hyp103-types-00e3bee0f3.mp3",
@@ -61,9 +61,9 @@
    "file": "hyp103-types-f6790b268b.mp3",
    "dur": 6.74
   },
-  "It has no engine of its own. It uses lift, from Topic 6, to glide through the upper air.": {
-   "file": "hyp103-types-8c9901711c.mp3",
-   "dur": 7.4
+  "It has no engine of its own. It glides through the upper air on lift, which Topic 7 explains.": {
+   "file": "hyp103-types-5fa0b13ae9.mp3",
+   "dur": 7.91
   },
   "It stays much lower than a long-range ballistic missile, and it can turn left or right on the way.": {
    "file": "hyp103-types-f16682d88b.mp3",
@@ -77,13 +77,13 @@
    "file": "hyp103-types-b7c8cdb0b5.mp3",
    "dur": 7.59
   },
-  "A rocket booster has to speed it up first, because a scramjet cannot start from rest.": {
-   "file": "hyp103-types-595f1610d7.mp3",
-   "dur": 6.28
+  "A rocket booster has to speed it up first, because its scramjet engine cannot start from rest.": {
+   "file": "hyp103-types-f63c953e3a.mp3",
+   "dur": 6.67
   },
-  "Then the scramjet from Topic 5 takes over, using oxygen from the air around it.": {
-   "file": "hyp103-types-99fbdcab64.mp3",
-   "dur": 6.25
+  "Then the scramjet takes over, using oxygen from the air around it. We meet this engine in Topic 6.": {
+   "file": "hyp103-types-ae42d51ab8.mp3",
+   "dur": 8.46
   },
   "It needs air to breathe, so it flies low and level, roughly 20 to 30 kilometres up.": {
    "file": "hyp103-types-4751cddf1f.mp3",
@@ -105,9 +105,9 @@
    "file": "hyp103-types-043fdb8041.mp3",
    "dur": 7.27
   },
-  "That is the end of GW 103. You now know what hypersonic means, and the main ways to fly that fast.": {
-   "file": "hyp103-types-21c0da2a37.mp3",
-   "dur": 8.93
+  "Those are the main types. The rest of GW 103 looks at the physics they all share.": {
+   "file": "hyp103-types-749f439cbe.mp3",
+   "dur": 7.67
   },
   "Below the video, pick a type, and move it along its path yourself.": {
    "file": "hyp103-types-d2124408f2.mp3",

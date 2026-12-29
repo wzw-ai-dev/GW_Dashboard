@@ -1,4 +1,4 @@
-// GW 103 · Topic 7 "Try it yourself": pick a type of hypersonic missile and slide it along its flight path to see when an
+// GW 103 · Topic 2 "Try it yourself": pick a type of hypersonic missile and slide it along its flight path to see when an
 // engine is running and what is happening. Encyclopaedia-level public facts; the paths are sketches, not to scale.
 // Markup from _hyp_try7_html() in app.py.
 const AIR = 125;   // drawn height of the top of the air

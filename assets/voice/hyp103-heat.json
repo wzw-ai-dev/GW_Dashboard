@@ -1,9 +1,9 @@
 {
  "voice": "en_US-joe-medium",
  "lines": {
-  "Topic 3 is about the biggest challenge of hypersonic flight: heat.": {
-   "file": "hyp103-heat-60a1b596c2.mp3",
-   "dur": 4.69
+  "Topic 4 is about the biggest challenge of hypersonic flight: heat.": {
+   "file": "hyp103-heat-68c118b850.mp3",
+   "dur": 4.58
   },
   "Near the top of the speed range, the air around a vehicle can get hotter than the surface of the Sun.": {
    "file": "hyp103-heat-62e9ccf821.mp3",
@@ -105,9 +105,9 @@
    "file": "hyp103-heat-fafe1eb881.mp3",
    "dur": 7.09
   },
-  "Topic 4 looks at how vehicles survive the heat. First, try the heat calculator below.": {
-   "file": "hyp103-heat-d3004ffe34.mp3",
-   "dur": 6.63
+  "Topic 5 looks at how vehicles survive the heat. First, try the heat calculator below.": {
+   "file": "hyp103-heat-f5e6b20b65.mp3",
+   "dur": 6.94
   }
  }
 }

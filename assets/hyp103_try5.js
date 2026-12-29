@@ -1,4 +1,4 @@
-// GW 103 · Topic 5 "Try it yourself": an engine chooser. Pick a flight Mach number and altitude and see which engine types
+// GW 103 · Topic 6 "Try it yourself": an engine chooser. Pick a flight Mach number and altitude and see which engine types
 // can work there, how hot the air is when it reaches the burner of a ramjet (slowed to about Mach 0.3) or a scramjet
 // (slowed to about a third of the flight Mach number), and how long the air spends in a 1 m long burner.
 // Simplified textbook model: International Standard Atmosphere, ideal gas with gamma = 1.4, no losses. Typical speed

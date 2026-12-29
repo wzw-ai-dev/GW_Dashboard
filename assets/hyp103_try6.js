@@ -1,4 +1,4 @@
-// GW 103 · Topic 6 "Try it yourself": a lift calculator. Choose an altitude, how steeply the flat underside is tilted, and
+// GW 103 · Topic 7 "Try it yourself": a lift calculator. Choose an altitude, how steeply the flat underside is tilted, and
 // how heavy the vehicle is for its wing area, and see the speed needed to hold it up. Simplified textbook model:
 // International Standard Atmosphere; Newtonian flat-plate lift CL = 2 sin^2(a) cos(a) and drag CD = 2 sin^3(a) + 0.01 for
 // skin friction, which is only meaningful at high speed. Markup from _hyp_try6_html() in app.py.

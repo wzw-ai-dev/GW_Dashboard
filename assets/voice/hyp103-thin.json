@@ -1,9 +1,9 @@
 {
  "voice": "en_US-joe-medium",
  "lines": {
-  "Topic 6 is about flying in hot, thin air.": {
-   "file": "hyp103-thin-90bf4e9e53.mp3",
-   "dur": 3.96
+  "Topic 7 is about flying in hot, thin air.": {
+   "file": "hyp103-thin-fb428ba6a5.mp3",
+   "dur": 3.89
   },
   "High up, the air is very thin, and at these speeds it behaves in unusual ways.": {
    "file": "hyp103-thin-b2ea49e1b0.mp3",
@@ -69,9 +69,9 @@
    "file": "hyp103-thin-3eb844e91c.mp3",
    "dur": 6.28
   },
-  "Hot air brings one more problem. Remember the plasma from Topic 3?": {
-   "file": "hyp103-thin-8e4dd8fecd.mp3",
-   "dur": 5.81
+  "Hot air brings one more problem. Remember the plasma from Topic 4?": {
+   "file": "hyp103-thin-7b3be1bfec.mp3",
+   "dur": 5.8
   },
   "A plasma blocks radio waves, so for a while the vehicle cannot talk to the ground.": {
    "file": "hyp103-thin-540db1241f.mp3",
@@ -85,9 +85,9 @@
    "file": "hyp103-thin-c59f8186f9.mp3",
    "dur": 6.37
   },
-  "Topic 7 puts it all together, with the main types of hypersonic missile.": {
-   "file": "hyp103-thin-c47e53de5e.mp3",
-   "dur": 5.6
+  "That is the end of GW 103. You now know the main types, and what makes flying this fast so hard.": {
+   "file": "hyp103-thin-6400d56cab.mp3",
+   "dur": 8.5
   },
   "Below the video, try the lift calculator, and see how much speed you need in thin air.": {
    "file": "hyp103-thin-e489bd372f.mp3",

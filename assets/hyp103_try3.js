@@ -1,4 +1,4 @@
-// GW 103 · Topic 3 "Try it yourself": a heat calculator. Pick a Mach number and an altitude and see the stopped-air
+// GW 103 · Topic 4 "Try it yourself": a heat calculator. Pick a Mach number and an altitude and see the stopped-air
 // (stagnation) temperature at a blunt nose, what the air does at that temperature, and how the heating rate compares.
 // Simplified textbook model: International Standard Atmosphere, ideal gas with gamma = 1.4, T0 = T (1 + 0.2 M^2);
 // heating rate scaled as sqrt(density) x speed^3 (the usual stagnation-point rule of thumb). Air-chemistry thresholds

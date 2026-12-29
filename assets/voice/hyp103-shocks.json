@@ -1,9 +1,9 @@
 {
  "voice": "en_US-joe-medium",
  "lines": {
-  "Topic 2 is about shock waves: sudden, sharp changes in the air around anything flying faster than sound.": {
-   "file": "hyp103-shocks-c5d48390d9.mp3",
-   "dur": 7.52
+  "Topic 3 is about shock waves: sudden, sharp changes in the air around anything flying faster than sound.": {
+   "file": "hyp103-shocks-0666b77c6a.mp3",
+   "dur": 7.8
   },
   "At hypersonic speed, shock waves shape almost everything about a flight.": {
    "file": "hyp103-shocks-b16854be96.mp3",
@@ -89,9 +89,9 @@
    "file": "hyp103-shocks-24d931758d.mp3",
    "dur": 5.84
   },
-  "Topic 4 shows why a blunt nose can still be a good idea.": {
-   "file": "hyp103-shocks-77e5895a3d.mp3",
-   "dur": 4.26
+  "Topic 5 shows why a blunt nose can still be a good idea.": {
+   "file": "hyp103-shocks-0aae680612.mp3",
+   "dur": 4.38
   },
   "Shock waves are invisible, but they bend light a little as it passes through them.": {
    "file": "hyp103-shocks-9efde84e83.mp3",

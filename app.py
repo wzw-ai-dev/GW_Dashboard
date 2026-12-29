@@ -7140,7 +7140,7 @@ CLASSES = [  # each class gets its own page; lesson content is a placeholder for
      "desc": "How a radar sends out radio waves and listens for echoes to keep watch over sea and sky."},
     {"slug": "hypersonics", "code": "GW 103", "name": "Hypersonics", "icon": "arrow", "tag": "7 topics · 3D clips",
      "desc": "Flight above Mach 5: what it is, how it works and why it is different. Topics: the Mach number, "
-             "how fast Mach 5 really is, shock waves, the heat problem, surviving it, engines, flying in thin air, and the main types of hypersonic missile."},
+             "how fast Mach 5 really is, the main types of hypersonic missile, shock waves, the heat problem, surviving it, engines, and flying in thin air."},
 ]
 CLASS_BY_SLUG = {c["slug"]: c for c in CLASSES}
 COURSE_DIRS = {  # classes with real course content: a folder of static pages, served at /university/<slug>/
@@ -7624,12 +7624,12 @@ def eo_lesson_page(c):
 
 HYP_TOPICS = [  # GW 103, built the same way as GW 101; the older interactive pages stay under courses/hypersonics/
     ("hyp103-what", "Topic 1 · What is hypersonic?", "hyp103_what.js"),
-    ("hyp103-shocks", "Topic 2 · Shock waves", "hyp103_shocks.js"),
-    ("hyp103-heat", "Topic 3 · The heat problem", "hyp103_heat.js"),
-    ("hyp103-survive", "Topic 4 · Surviving the heat", "hyp103_survive.js"),
-    ("hyp103-engines", "Topic 5 · Engines at hypersonic speed", "hyp103_engines.js"),
-    ("hyp103-thin", "Topic 6 · Flying in hot, thin air", "hyp103_thin.js"),
-    ("hyp103-types", "Topic 7 · Types of hypersonic missile", "hyp103_types.js"),
+    ("hyp103-types", "Topic 2 · Types of hypersonic missile", "hyp103_types.js"),
+    ("hyp103-shocks", "Topic 3 · Shock waves", "hyp103_shocks.js"),
+    ("hyp103-heat", "Topic 4 · The heat problem", "hyp103_heat.js"),
+    ("hyp103-survive", "Topic 5 · Surviving the heat", "hyp103_survive.js"),
+    ("hyp103-engines", "Topic 6 · Engines at hypersonic speed", "hyp103_engines.js"),
+    ("hyp103-thin", "Topic 7 · Flying in hot, thin air", "hyp103_thin.js"),
 ]
 
 
@@ -7660,7 +7660,7 @@ def _hyp_try1_html():
 
 
 def _hyp_try2_html():
-    """Markup for the GW 103 Topic 2 try-it-yourself (a wedge and its shock); assets/hyp103_try2.js drives it."""
+    """Markup for the GW 103 Topic 3 try-it-yourself (a wedge and its shock); assets/hyp103_try2.js drives it."""
     def rng(key, name, lo, hi, step, val, hint):
         return (f'<label>{name} <output data-o="{key}"></output>'
                 f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
@@ -7682,7 +7682,7 @@ def _hyp_try2_html():
 
 
 def _hyp_try3_html():
-    """Markup for the GW 103 Topic 3 try-it-yourself (a heat calculator); assets/hyp103_try3.js drives it."""
+    """Markup for the GW 103 Topic 4 try-it-yourself (a heat calculator); assets/hyp103_try3.js drives it."""
     def rng(key, name, lo, hi, step, val, hint):
         return (f'<label>{name} <output data-o="{key}"></output>'
                 f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
@@ -7705,7 +7705,7 @@ def _hyp_try3_html():
         '</div></section>')
 
 def _hyp_try4_html():
-    """Markup for the GW 103 Topic 4 try-it-yourself (nose shape vs heating and drag); assets/hyp103_try4.js drives it."""
+    """Markup for the GW 103 Topic 5 try-it-yourself (nose shape vs heating and drag); assets/hyp103_try4.js drives it."""
     def rng(key, name, lo, hi, step, val, hint):
         return (f'<label>{name} <output data-o="{key}"></output>'
                 f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
@@ -7728,7 +7728,7 @@ def _hyp_try4_html():
         '</div></section>')
 
 def _hyp_try5_html():
-    """Markup for the GW 103 Topic 5 try-it-yourself (an engine chooser); assets/hyp103_try5.js drives it."""
+    """Markup for the GW 103 Topic 6 try-it-yourself (an engine chooser); assets/hyp103_try5.js drives it."""
     def rng(key, name, lo, hi, step, val, hint):
         return (f'<label>{name} <output data-o="{key}"></output>'
                 f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
@@ -7749,7 +7749,7 @@ def _hyp_try5_html():
         '</div></section>')
 
 def _hyp_try6_html():
-    """Markup for the GW 103 Topic 6 try-it-yourself (a lift calculator); assets/hyp103_try6.js drives it."""
+    """Markup for the GW 103 Topic 7 try-it-yourself (a lift calculator); assets/hyp103_try6.js drives it."""
     def rng(key, name, lo, hi, step, val, hint):
         return (f'<label>{name} <output data-o="{key}"></output>'
                 f'<input type="range" data-k="{key}" min="{lo}" max="{hi}" step="{step}" value="{val}"><small>{hint}</small></label>')
@@ -7769,7 +7769,7 @@ def _hyp_try6_html():
         '</div></section>')
 
 def _hyp_try7_html():
-    """Markup for the GW 103 Topic 7 try-it-yourself (flight paths of five types); assets/hyp103_try7.js drives it."""
+    """Markup for the GW 103 Topic 2 try-it-yourself (flight paths of five types); assets/hyp103_try7.js drives it."""
     names = ["Ballistic", "MaRV", "ALBM", "Glide vehicle", "Cruise missile"]
     btns = "".join(f'<button type="button" data-ty="{i}" aria-pressed="false">{n}</button>' for i, n in enumerate(names))
     reads = [("eng", "Engine on"), ("where", "Where it flies"), ("alt", "Greatest or usual height"), ("v", "Speed"), ("turn", "Can it change its path?"),

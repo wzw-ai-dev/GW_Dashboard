@@ -1,4 +1,4 @@
-// GW 103 · Topic 3 "The heat problem": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 4 "The heat problem": a 3D clip with captions and a voice-over, made for desktop screens.
 // Where the heat comes from (squeezing and stopping the air, plus rubbing in the thin layer next to the skin), how hot
 // the stopped air gets (T0 = T (1 + 0.2 M^2) at 25 km), what very hot air does (vibration, oxygen and nitrogen breaking
 // apart, ionisation and plasma), where the heat lands on a vehicle, and why time matters. Textbook physics only;
@@ -13,7 +13,7 @@ const CHAPTERS = [
   { name: 'Plasma', t: 85 }, { name: 'Where the heat goes', t: 98.5 }, { name: 'Time matters', t: 112 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 3 is about the biggest challenge of hypersonic flight: heat.'],
+  [0, 4.5, 'Topic 4 is about the biggest challenge of hypersonic flight: heat.'],
   [4.5, 9, 'Near the top of the speed range, the air around a vehicle can get hotter than the surface of the Sun.'],
   [9, 13.5, 'Most of this heat does not come from rubbing against the air, as many people think.'],
   [13.5, 18, 'It comes from squeezing the air. Pump up a bicycle tyre, and the pump gets warm.'],
@@ -39,10 +39,10 @@ const CUES = [
   [103, 107.5, 'The nose and the front edges of the wings get the hottest. The sharper the edge, the hotter it gets.'],
   [107.5, 112, 'Further back, the skin is cooler, but still very hot.'],
   [112, 116.5, 'Time matters too. The longer a vehicle flies this fast, the deeper the heat soaks in.'],
-  [116.5, 121.1, 'Topic 4 looks at how vehicles survive the heat. First, try the heat calculator below.'],
+  [116.5, 121.1, 'Topic 5 looks at how vehicles survive the heat. First, try the heat calculator below.'],
 ];
 const TITLES = [
-  [0, 4.5, 'The heat problem', 'GW 103 \u00b7 Topic 3'],
+  [0, 4.5, 'The heat problem', 'GW 103 \u00b7 Topic 4'],
   [9, 11.4, '1 \u00b7 Where does the heat come from?', ''], [36, 38.4, '2 \u00b7 How hot does it get?', ''], [63, 65.4, '3 \u00b7 Very hot air changes', ''],
   [85, 87.4, '4 \u00b7 Plasma', ''], [98.5, 100.9, '5 \u00b7 Where the heat lands', ''], [112, 114.4, '6 \u00b7 Time matters', ''],
 ];

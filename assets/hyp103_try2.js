@@ -1,4 +1,4 @@
-// GW 103 · Topic 2 "Try it yourself": a wedge in supersonic air. Change the Mach number and the wedge angle and watch the
+// GW 103 · Topic 3 "Try it yourself": a wedge in supersonic air. Change the Mach number and the wedge angle and watch the
 // oblique shock lean in or out, or jump off the tip as a bow shock when the wedge is too steep. Exact oblique-shock
 // relations for a perfect gas, gamma = 1.4; the detached shock is drawn schematically. Carried over from the earlier
 // course page courses/hypersonics/shocks.html. The page markup comes from _hyp_try2_html() in app.py.

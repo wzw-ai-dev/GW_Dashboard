@@ -1,9 +1,9 @@
 {
  "voice": "en_US-joe-medium",
  "lines": {
-  "Topic 5 is about engines that can work at hypersonic speed.": {
-   "file": "hyp103-engines-fc685f77ee.mp3",
-   "dur": 4.5
+  "Topic 6 is about engines that can work at hypersonic speed.": {
+   "file": "hyp103-engines-bcd5e0af02.mp3",
+   "dur": 4.41
   },
   "Most engines breathe air: they take in oxygen from the air to burn their fuel.": {
    "file": "hyp103-engines-c588250b27.mp3",
@@ -89,9 +89,9 @@
    "file": "hyp103-engines-83e40428de.mp3",
    "dur": 3.77
   },
-  "Topic 6 looks at how a vehicle flies in this hot, thin air.": {
-   "file": "hyp103-engines-f60afdc76d.mp3",
-   "dur": 4.47
+  "Topic 7 looks at how a vehicle flies in this hot, thin air.": {
+   "file": "hyp103-engines-d26137a507.mp3",
+   "dur": 4.68
   },
   "Below the video, try the engine chooser, and see which engines can work at each speed.": {
    "file": "hyp103-engines-7a02ee3d73.mp3",

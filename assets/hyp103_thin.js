@@ -1,4 +1,4 @@
-// GW 103 · Topic 6 "Flying in hot, thin air": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 7 "Flying in hot, thin air": a 3D clip with captions and a voice-over, made for desktop screens.
 // How thin the air is high up and what that means for lift (L = 1/2 rho V^2 S CL), how lift works at hypersonic speed
 // (Newton's "stream of particles" picture), the lift-to-drag ratio, the waverider idea, steering with flaps or small
 // thruster jets, and radio blackout inside a plasma. Textbook physics and public history only; generic shapes drawn in code.
@@ -9,10 +9,10 @@ import { buildGlider } from '/assets/hyp_vehicles.js';
 const DUR = 103.5;
 const CHAPTERS = [
   { name: 'Intro', t: 0 }, { name: 'Thin air', t: 9 }, { name: 'Hypersonic lift', t: 27 }, { name: 'Lift and drag', t: 40.5 },
-  { name: 'Waverider', t: 54 }, { name: 'Steering', t: 67.5 }, { name: 'Radio blackout', t: 76.5 },
+  { name: 'Waverider', t: 54 }, { name: 'Steering', t: 67.5 }, { name: 'Radio blackout', t: 76.5 }, { name: 'Recap', t: 94.5 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 6 is about flying in hot, thin air.'],
+  [0, 4.5, 'Topic 7 is about flying in hot, thin air.'],
   [4.5, 9, 'High up, the air is very thin, and at these speeds it behaves in unusual ways.'],
   [9, 13.5, 'At 30 kilometres up, the air is only about one and a half percent as dense as at sea level.'],
   [13.5, 18, 'Wings make lift by pushing air down. Thin air means much less air to push.'],
@@ -29,17 +29,17 @@ const CUES = [
   [63, 67.5, 'High-pressure air is trapped underneath, so the vehicle rides on its own shock wave, like a surfer.'],
   [67.5, 72, 'Steering changes too. In thicker air, small flaps at the back still work well.'],
   [72, 76.5, 'Very high up there is too little air for flaps, so spacecraft use small thruster jets instead.'],
-  [76.5, 81, 'Hot air brings one more problem. Remember the plasma from Topic 3?'],
+  [76.5, 81, 'Hot air brings one more problem. Remember the plasma from Topic 4?'],
   [81, 85.5, 'A plasma blocks radio waves, so for a while the vehicle cannot talk to the ground.'],
   [85.5, 90, 'This is called radio blackout. Apollo capsules lost contact for several minutes on the way home.'],
   [90, 94.5, 'As the vehicle slows down and the air cools, the plasma fades and the radio comes back.'],
-  [94.5, 99, 'Topic 7 puts it all together, with the main types of hypersonic missile.'],
+  [94.5, 99, 'That is the end of GW 103. You now know the main types, and what makes flying this fast so hard.'],
   [99, 103.6, 'Below the video, try the lift calculator, and see how much speed you need in thin air.'],
 ];
 const TITLES = [
-  [0, 4.5, 'Flying in hot, thin air', 'GW 103 \u00b7 Topic 6'],
+  [0, 4.5, 'Flying in hot, thin air', 'GW 103 \u00b7 Topic 7'],
   [9, 11.4, '1 \u00b7 Thin air', ''], [27, 29.4, '2 \u00b7 Lift at hypersonic speed', ''], [40.5, 42.9, '3 \u00b7 Lift and drag', ''],
-  [54, 56.4, '4 \u00b7 The waverider', ''], [67.5, 69.9, '5 \u00b7 Steering', ''], [76.5, 78.9, '6 \u00b7 Radio blackout', ''],
+  [54, 56.4, '4 \u00b7 The waverider', ''], [67.5, 69.9, '5 \u00b7 Steering', ''], [76.5, 78.9, '6 \u00b7 Radio blackout', ''], [94.5, 96.6, 'GW 103 complete', ''],
 ];
 const LABELS = [
   { text: 'Sea level', dy: 60, show: [[9.4, 18]] },
@@ -64,6 +64,7 @@ const KEYS = [
   [76.5, [-9, 4, 18], [0, 0, 0]], [94.4, [-8, 3, 16], [0, 0, 0]],
   [94.5, [12, 3.5, 12], [0.6, -0.3, 0]], [103.5, [14, 4.5, 15], [0.6, -0.3, 0]],
 ];
+const LEARNED = ['What is hypersonic?', 'Types of hypersonic missile', 'Shock waves', 'The heat problem', 'Surviving the heat', 'Engines at hypersonic speed', 'Flying in hot, thin air'];
 const COOL = new THREE.Color(0x4f8dff), WARM = new THREE.Color(0xff8a3a);
 
 function setup({ renderer, stage }) {
@@ -153,9 +154,9 @@ function setup({ renderer, stage }) {
   function cardFrame(title) {
     const w = CW, h = CH; gc.clearRect(0, 0, w, h); gc.fillStyle = 'rgba(13,18,22,.92)'; gc.fillRect(0, 0, w, h);
     gc.strokeStyle = '#e3b34a'; gc.lineWidth = Math.max(2, h * 0.008); gc.strokeRect(1, 1, w - 2, h - 2);
-    gc.textAlign = 'center'; gc.textBaseline = 'middle'; gc.font = `800 ${Math.round(h * 0.07)}px Jost, sans-serif`; gc.fillStyle = '#e3b34a'; gc.fillText(title, w / 2, h * 0.1);
+    gc.textAlign = 'center'; gc.textBaseline = 'middle'; gc.font = `800 ${Math.round(Math.min(h, w * 0.62) * 0.07)}px Jost, sans-serif`; gc.fillStyle = '#e3b34a'; gc.fillText(title, w / 2, h * 0.1);
   }
-  const F = (k, wt = 700) => `${wt} ${Math.round(CH * k)}px Jost, sans-serif`;
+  const F = (k, wt = 700) => `${wt} ${Math.round(Math.min(CH, CW * 0.62) * k)}px Jost, sans-serif`;
   function drawLift(t) {
     const w = CW, h = CH; cardFrame('MAKING THE SAME LIFT');
     gc.fillStyle = '#fff'; gc.font = F(0.12, 800); gc.fillText('L = \u00bd \u03c1 V\u00b2 S C\u2097', w / 2, h * 0.3);
@@ -176,6 +177,17 @@ function setup({ renderer, stage }) {
       gc.textAlign = 'right'; gc.fillStyle = '#d9e2d6'; gc.font = F(0.055, 700); gc.fillText(l, w * 0.38, y);
       gc.fillStyle = '#1b252c'; gc.fillRect(w * 0.41, y - h * 0.045, w * 0.46, h * 0.09); gc.fillStyle = c; gc.fillRect(w * 0.41, y - h * 0.045, w * 0.46 * v / 18 * k, h * 0.09);
       gc.textAlign = 'left'; gc.fillStyle = '#fff'; gc.fillText(i === 2 ? 'about 4 to 6' : `about ${v}`, w * 0.41 + w * 0.46 * v / 18 * k + w * 0.015, y);
+    });
+    gc.globalAlpha = 1;
+  }
+
+  function drawLearned(t) {
+    const w = CW, h = CH; cardFrame('GW 103 \u00b7 WHAT YOU LEARNED');
+    LEARNED.forEach((r, i) => {
+      const k = smooth(96.8 + i * 0.3, 97.2 + i * 0.3, t), y = h * (0.25 + i * 0.1); gc.globalAlpha = Math.max(0.15, k);
+      gc.textAlign = 'left'; gc.fillStyle = '#8fc46a'; gc.font = F(0.055, 800); gc.fillText(k > 0.5 ? '\u2713' : '\u2022', w * 0.1, y);
+      gc.fillStyle = '#8e9c93'; gc.font = F(0.045, 600); gc.fillText(`Topic ${i + 1}`, w * 0.17, y);
+      gc.fillStyle = '#fff'; gc.font = F(0.05, 700); gc.fillText(r, w * 0.34, y);
     });
     gc.globalAlpha = 1;
   }
@@ -242,9 +254,9 @@ function setup({ renderer, stage }) {
     else { cam.position.set(cp[0], cp[1], cp[2]); cam.lookAt(lk[0], lk[1], lk[2]); }
     renderer.render(scene, cam);
     tag.style.opacity = tagTxt ? '1' : '0'; if (tag.textContent !== tagTxt) tag.textContent = tagTxt;
-    const c1 = fade(t, 18.3, 27, 0.6), c2 = fade(t, 40.8, 54, 0.6), co = Math.max(c1, c2);
+    const c1 = fade(t, 18.3, 27, 0.6), c2 = fade(t, 40.8, 54, 0.6), c3 = smooth(96.4, 97, t), co = Math.max(c1, c2, c3);
     card.style.opacity = co.toFixed(2); card.style.visibility = co > 0.01 ? 'visible' : 'hidden';
-    if (c1 > 0.01) drawLift(t); else if (c2 > 0.01) drawLD(t);
+    if (c1 > 0.01) drawLift(t); else if (c2 > 0.01) drawLD(t); else if (c3 > 0.01) drawLearned(t);
   }
   return {
     camera: cam, render,

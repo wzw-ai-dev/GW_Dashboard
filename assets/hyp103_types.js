@@ -1,4 +1,4 @@
-// GW 103 · Topic 7 "Types of hypersonic missile": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 2 "Types of hypersonic missile": a 3D clip with captions and a voice-over, made for desktop screens.
 // Five types told apart by the path they fly: ballistic, manoeuvring re-entry vehicle, air-launched ballistic, glide vehicle
 // and cruise missile. Encyclopaedia-level public facts only; generic shapes drawn in code and sketched paths, not to scale.
 import * as THREE from 'three';
@@ -8,10 +8,10 @@ import { buildGlider, buildAirliner } from '/assets/hyp_vehicles.js';
 const DUR = 126;
 const CHAPTERS = [
   { name: 'Intro', t: 0 }, { name: 'Ballistic', t: 18 }, { name: 'MaRV', t: 36 }, { name: 'Air-launched', t: 49.5 },
-  { name: 'Glide vehicle', t: 63 }, { name: 'Cruise missile', t: 81 }, { name: 'Compare', t: 99 }, { name: 'Recap', t: 117 },
+  { name: 'Glide vehicle', t: 63 }, { name: 'Cruise missile', t: 81 }, { name: 'Compare', t: 99 }, { name: 'Next', t: 117 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 7 looks at the main types of hypersonic missile, and how each one flies.'],
+  [0, 4.5, 'Topic 2 looks at the main types of hypersonic missile, and how each one flies.'],
   [4.5, 9, 'All of them can fly faster than Mach 5. What sets them apart is the path they take.'],
   [9, 13.5, 'We will follow five types, one at a time, from launch to the end of the flight.'],
   [13.5, 18, 'The blue layer is the air. Above it is space, where fins have nothing to push on.'],
@@ -26,24 +26,24 @@ const CUES = [
   [54, 58.5, 'It starts high up and already moving, in thinner air, so the same rocket can take it further.'],
   [58.5, 63, 'After that it flies much like Types 1 and 2. The main difference is where it starts.'],
   [63, 67.5, 'Type 4 is the hypersonic glide vehicle. A rocket lifts it up, then lets it go.'],
-  [67.5, 72, 'It has no engine of its own. It uses lift, from Topic 6, to glide through the upper air.'],
+  [67.5, 72, 'It has no engine of its own. It glides through the upper air on lift, which Topic 7 explains.'],
   [72, 76.5, 'It stays much lower than a long-range ballistic missile, and it can turn left or right on the way.'],
   [76.5, 81, 'The price is heat. It spends far longer in the air, so its skin must survive for much longer.'],
   [81, 85.5, 'Type 5 is the hypersonic cruise missile. It is the only one with its engine on for most of the flight.'],
-  [85.5, 90, 'A rocket booster has to speed it up first, because a scramjet cannot start from rest.'],
-  [90, 94.5, 'Then the scramjet from Topic 5 takes over, using oxygen from the air around it.'],
+  [85.5, 90, 'A rocket booster has to speed it up first, because its scramjet engine cannot start from rest.'],
+  [90, 94.5, 'Then the scramjet takes over, using oxygen from the air around it. We meet this engine in Topic 6.'],
   [94.5, 99, 'It needs air to breathe, so it flies low and level, roughly 20 to 30 kilometres up.'],
   [99, 103.5, 'Here are all five together. Compare how high they go, and where the path is orange, with an engine running.'],
   [103.5, 108, 'The types can overlap. For example, an ALBM can also carry a manoeuvring vehicle.', 'The types can overlap. For example, an A L B M can also carry a maneuvering vehicle.'],
   [108, 112.5, 'Many experts keep the name hypersonic weapon for Types 4 and 5, which fly mostly inside the air.'],
   [112.5, 117, 'Ballistic missiles are just as fast, but they have been flying at these speeds since the 1950s.', 'Ballistic missiles are just as fast, but they have been flying at these speeds since the nineteen fifties.'],
-  [117, 121.5, 'That is the end of GW 103. You now know what hypersonic means, and the main ways to fly that fast.'],
+  [117, 121.5, 'Those are the main types. The rest of GW 103 looks at the physics they all share.'],
   [121.5, 126.1, 'Below the video, pick a type, and move it along its path yourself.'],
 ];
 const TITLES = [
-  [0, 4.5, 'Types of hypersonic missile', 'GW 103 \u00b7 Topic 7'],
+  [0, 4.5, 'Types of hypersonic missile', 'GW 103 \u00b7 Topic 2'],
   [18, 20.4, '1 \u00b7 Ballistic missile', ''], [36, 38.4, '2 \u00b7 Manoeuvring re-entry vehicle', ''], [49.5, 51.9, '3 \u00b7 Air-launched ballistic missile', ''],
-  [63, 65.4, '4 \u00b7 Hypersonic glide vehicle', ''], [81, 83.4, '5 \u00b7 Hypersonic cruise missile', ''], [99, 101.4, 'All five together', ''], [117, 119.4, 'GW 103 complete', ''],
+  [63, 65.4, '4 \u00b7 Hypersonic glide vehicle', ''], [81, 83.4, '5 \u00b7 Hypersonic cruise missile', ''], [99, 101.4, 'All five together', ''], [117, 119.4, 'Coming next', ''],
 ];
 const AIR = 5;            // height of the drawn air layer (stands for about 100 km; other heights are only sketched)
 const BURN = 0xff8a3a;
@@ -90,7 +90,7 @@ const CLOSE = [
 const FKEYS = [[0, [10, 3, 11], [0.6, -0.3, 0]], [4.5, [7, 1.4, 7], [1.4, 0, 0]], [8.9, [6, 1.0, 5.6], [1.6, 0, 0]], [117, [10, 3, 11], [0.6, -0.3, 0]], [126, [13, 4.5, 14], [0.6, -0.3, 0]]];
 const TABLE = [['Ballistic', 'Mostly in space', 'At the start', 'Very little'], ['MaRV', 'Mostly in space', 'At the start', 'Near the end'], ['ALBM', 'Starts at an aircraft', 'At the start', 'Some types'],
   ['Glide vehicle', 'Upper air', 'At the start', 'Yes, on the way'], ['Cruise missile', 'Lower, in thicker air', 'Most of the way', 'Yes, on the way']];
-const LEARNED = ['What is hypersonic?', 'Shock waves', 'The heat problem', 'Surviving the heat', 'Engines at hypersonic speed', 'Flying in hot, thin air', 'Types of hypersonic missile'];
+const NEXT = ['Shock waves', 'The heat problem', 'Surviving the heat', 'Engines at hypersonic speed', 'Flying in hot, thin air'];   // Topics 3 to 7
 
 function setup({ renderer, stage }) {
   const card = document.createElement('canvas'); card.className = 'cl-spec';
@@ -204,12 +204,12 @@ function setup({ renderer, stage }) {
     });
     gc.globalAlpha = 1;
   }
-  function drawLearned(t) {
-    const w = CW, h = CH; frame('GW 103 \u00b7 WHAT YOU LEARNED');
-    LEARNED.forEach((r, i) => {
-      const k = smooth(117.6 + i * 0.45, 118 + i * 0.45, t), y = h * (0.25 + i * 0.1); gc.globalAlpha = Math.max(0.15, k);
-      gc.textAlign = 'left'; gc.fillStyle = '#8fc46a'; gc.font = F(0.055, 800); gc.fillText(k > 0.5 ? '\u2713' : '\u2022', w * 0.1, y);
-      gc.fillStyle = '#8e9c93'; gc.font = F(0.045, 600); gc.fillText(`Topic ${i + 1}`, w * 0.17, y);
+  function drawNext(t) {
+    const w = CW, h = CH; frame('COMING NEXT IN GW 103');
+    NEXT.forEach((r, i) => {
+      const k = smooth(117.6 + i * 0.45, 118 + i * 0.45, t), y = h * (0.3 + i * 0.13); gc.globalAlpha = Math.max(0.15, k);
+      gc.textAlign = 'left'; gc.fillStyle = '#8fc46a'; gc.font = F(0.055, 800); gc.fillText('\u2022', w * 0.1, y);
+      gc.fillStyle = '#8e9c93'; gc.font = F(0.045, 600); gc.fillText(`Topic ${i + 3}`, w * 0.17, y);
       gc.fillStyle = '#fff'; gc.font = F(0.05, 700); gc.fillText(r, w * 0.34, y);
     });
     gc.globalAlpha = 1;
@@ -259,7 +259,7 @@ function setup({ renderer, stage }) {
     tag.style.opacity = tagTxt ? '1' : '0'; if (tag.textContent !== tagTxt) tag.textContent = tagTxt;
     const c1 = fade(t, 108, 117, 0.5), c2 = fade(t, 117.1, 126, 0.5), co = Math.max(c1, c2);
     card.style.opacity = co.toFixed(2); card.style.visibility = co > 0.01 ? 'visible' : 'hidden';
-    if (c1 > 0.01) drawTable(t); else if (c2 > 0.01) drawLearned(t);
+    if (c1 > 0.01) drawTable(t); else if (c2 > 0.01) drawNext(t);
   }
   const at = (i, dx, dy, dz, out) => out.set(dx, dy, dz).multiplyScalar(ty[i].g.scale.x).applyQuaternion(ty[i].g.quaternion).add(ty[i].pos);
   return {

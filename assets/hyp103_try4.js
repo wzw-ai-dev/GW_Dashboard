@@ -1,4 +1,4 @@
-// GW 103 · Topic 4 "Try it yourself": nose shape against heating and drag. A sphere-cone (base radius 0.5 m, 10-degree
+// GW 103 · Topic 5 "Try it yourself": nose shape against heating and drag. A sphere-cone (base radius 0.5 m, 10-degree
 // cone) flies at a chosen Mach number and altitude. Textbook estimates only: standard atmosphere; Sutton-Graves
 // stagnation-point heating q = 1.7415e-4 sqrt(rho / Rn) V^3; Billig's bow-shock stand-off for a sphere; Newtonian drag for a
 // sphere-cone; and the surface temperature at which a skin with emissivity 0.85 would glow away all of that heat.

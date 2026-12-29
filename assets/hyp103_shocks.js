@@ -1,4 +1,4 @@
-// GW 103 · Topic 2 "Shock waves": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 3 "Shock waves": a 3D clip with captions and a voice-over, made for desktop screens.
 // A wind tunnel seen side-on. Air streaks flow left to right: around a blunt body below and above the speed of sound,
 // over a 10-degree ramp (the oblique shock, and how it flattens as the speed goes up), then the bow shock in front of a
 // blunt nose, and a schlieren-style view. Textbook perfect-gas physics (gamma = 1.4); the bow shock shape is the
@@ -13,7 +13,7 @@ const CHAPTERS = [
   { name: 'Bow shock', t: 80 }, { name: 'Seeing shocks', t: 102.5 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 2 is about shock waves: sudden, sharp changes in the air around anything flying faster than sound.'],
+  [0, 4.5, 'Topic 3 is about shock waves: sudden, sharp changes in the air around anything flying faster than sound.'],
   [4.5, 9, 'At hypersonic speed, shock waves shape almost everything about a flight.'],
   [9, 13.5, 'Here is a blunt body in a wind tunnel, with air flowing slower than sound.'],
   [13.5, 18, 'Pressure waves run ahead of the body and warn the air that it is coming.'],
@@ -35,13 +35,13 @@ const CUES = [
   [84.5, 89, 'Air cannot turn around a rounded nose in one sharp step, so the shock stands off in front of it.'],
   [89, 93.5, 'This curved shock is called a bow shock, like the wave in front of a ship.'],
   [93.5, 98, 'Right at the front, the air is brought almost to a stop, and it gets extremely hot.'],
-  [98, 102.5, 'Topic 4 shows why a blunt nose can still be a good idea.'],
+  [98, 102.5, 'Topic 5 shows why a blunt nose can still be a good idea.'],
   [102.5, 107, 'Shock waves are invisible, but they bend light a little as it passes through them.'],
   [107, 111.5, 'Wind tunnels use a method called schlieren photography to make them show up as lines.'],
   [111.5, 116.1, 'Below the video, try the wedge yourself and see how the shock changes.'],
 ];
 const TITLES = [
-  [0, 4.5, 'Shock waves', 'GW 103 \u00b7 Topic 2'],
+  [0, 4.5, 'Shock waves', 'GW 103 \u00b7 Topic 3'],
   [9, 11.4, '1 \u00b7 What is a shock wave?', ''], [40, 42.4, '2 \u00b7 The oblique shock', ''], [53.5, 55.9, '3 \u00b7 Faster means flatter', ''],
   [80, 82.4, '4 \u00b7 The bow shock', ''], [102.5, 104.9, '5 \u00b7 Seeing shock waves', ''],
 ];

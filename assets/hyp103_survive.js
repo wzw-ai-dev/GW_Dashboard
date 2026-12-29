@@ -1,4 +1,4 @@
-// GW 103 · Topic 4 "Surviving the heat": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 5 "Surviving the heat": a 3D clip with captions and a voice-over, made for desktop screens.
 // Why a blunt nose runs cooler (the 1950s blunt-body idea; nose heating rate ~ 1/sqrt(nose radius)) and what it costs in
 // drag (Newtonian sphere-cone estimate), then five textbook ways to protect a surface, each shown on a sample under a hot
 // test jet: heat sink, ablation, insulating tiles, hot structure (radiation, ~T^4) and active cooling. Finally how a
@@ -13,7 +13,7 @@ const CHAPTERS = [
   { name: 'Hot structure', t: 67.5 }, { name: 'Active cooling', t: 76.5 }, { name: 'The mix', t: 85.5 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 4 is about surviving the heat.'],
+  [0, 4.5, 'Topic 5 is about surviving the heat.'],
   [4.5, 9, 'The heat cannot be avoided, but engineers have clever ways to manage it.'],
   [9, 13.5, 'The first surprise came in the 1950s. A sharp nose is not always the coolest choice.'],
   [13.5, 18, 'A sharp nose keeps the shock close, and the hot air sits right against a tiny tip.'],
@@ -39,7 +39,7 @@ const CUES = [
   [103.5, 108.1, 'Below the video, try changing the nose shape, and see what happens to heating and drag.'],
 ];
 const TITLES = [
-  [0, 4.5, 'Surviving the heat', 'GW 103 \u00b7 Topic 4'],
+  [0, 4.5, 'Surviving the heat', 'GW 103 \u00b7 Topic 5'],
   [9, 11.4, '1 \u00b7 Sharp or blunt?', ''], [36, 38.4, '2 \u00b7 Protecting the surface', ''], [85.5, 87.9, '3 \u00b7 Mixing the methods', ''],
 ];
 const LABELS = [

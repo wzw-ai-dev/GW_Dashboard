@@ -1,4 +1,4 @@
-// GW 103 · Topic 5 "Engines at hypersonic speed": a 3D clip with captions and a voice-over, made for desktop screens.
+// GW 103 · Topic 6 "Engines at hypersonic speed": a 3D clip with captions and a voice-over, made for desktop screens.
 // Cutaway concept engines, each with air flowing through it and coloured by temperature: a turbojet (and why it tops out
 // around Mach 3), a rocket (carries its own oxygen), a ramjet (no moving parts, slows the air below sound) and a scramjet
 // (keeps the air supersonic; fuel must burn in about a millisecond). Then the speed range each works in, and combined
@@ -13,7 +13,7 @@ const CHAPTERS = [
   { name: 'Which engine when?', t: 85.5 },
 ];
 const CUES = [
-  [0, 4.5, 'Topic 5 is about engines that can work at hypersonic speed.'],
+  [0, 4.5, 'Topic 6 is about engines that can work at hypersonic speed.'],
   [4.5, 9, 'Most engines breathe air: they take in oxygen from the air to burn their fuel.'],
   [9, 13.5, 'Most aircraft use a jet engine with spinning fans, called compressors.'],
   [13.5, 18, 'The compressor squeezes the air, fuel burns in it, and the hot gas rushes out of the back.'],
@@ -35,11 +35,11 @@ const CUES = [
   [85.5, 90, 'Each type of engine works best in its own range of speeds.'],
   [90, 94.5, 'So a future vehicle might combine several engines, switching from one to the next as it speeds up.'],
   [94.5, 99, 'Engineers call these combined cycle engines.'],
-  [99, 103.5, 'Topic 6 looks at how a vehicle flies in this hot, thin air.'],
+  [99, 103.5, 'Topic 7 looks at how a vehicle flies in this hot, thin air.'],
   [103.5, 108.1, 'Below the video, try the engine chooser, and see which engines can work at each speed.'],
 ];
 const TITLES = [
-  [0, 4.5, 'Engines at hypersonic speed', 'GW 103 \u00b7 Topic 5'],
+  [0, 4.5, 'Engines at hypersonic speed', 'GW 103 \u00b7 Topic 6'],
   [9, 11.4, '1 \u00b7 The jet engine', ''], [27, 29.4, '2 \u00b7 The rocket', ''], [36, 38.4, '3 \u00b7 The ramjet', ''],
   [58.5, 60.9, '4 \u00b7 The scramjet', ''], [85.5, 87.9, '5 \u00b7 Which engine when?', ''],
 ];
