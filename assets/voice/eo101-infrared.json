@@ -1,0 +1,101 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 5 looks at another class of EO seeker: infrared imaging.": {
+   "file": "eo101-infrared-1999774d36.mp3",
+   "dur": 5.43
+  },
+  "Instead of reflected light, it senses the heat that objects give off themselves.": {
+   "file": "eo101-infrared-788bb433da.mp3",
+   "dur": 6.06
+  },
+  "Everything warmer than absolute zero gives off infrared energy. The warmer it is, the more it gives off.": {
+   "file": "eo101-infrared-633ff996aa.mp3",
+   "dur": 8.62
+  },
+  "Infrared waves are longer than visible light, so our eyes cannot see them.": {
+   "file": "eo101-infrared-1d47fdbba7.mp3",
+   "dur": 5.42
+  },
+  "Seekers mostly use two bands that air lets through: mid-wave, about 3 to 5 micrometres, and long-wave, about 8 to 12.": {
+   "file": "eo101-infrared-34828e6c01.mp3",
+   "dur": 9.16
+  },
+  "As night falls, a normal camera sees almost nothing.": {
+   "file": "eo101-infrared-bc841ac6e1.mp3",
+   "dur": 3.9
+  },
+  "The infrared seeker still sees the scene, built from differences in temperature.": {
+   "file": "eo101-infrared-2f85ff7729.mp3",
+   "dur": 5.33
+  },
+  "In white-hot mode, warm things look bright: engines, windows, and roads that held the day’s heat.": {
+   "file": "eo101-infrared-7a757ef7ca.mp3",
+   "dur": 7.05
+  },
+  "The same picture can be shown black-hot, where warm things look dark.": {
+   "file": "eo101-infrared-59ddd4bc0c.mp3",
+   "dur": 4.75
+  },
+  "Shiny metal can look cold, because it reflects the cool sky instead of giving off its own heat.": {
+   "file": "eo101-infrared-119056b0b6.mp3",
+   "dur": 6.51
+  },
+  "Inside, an infrared seeker has the same layout, but some parts must change.": {
+   "file": "eo101-infrared-3ba5143199.mp3",
+   "dur": 6.01
+  },
+  "Ordinary glass blocks long-wave infrared, so the dome is made of materials like germanium instead.": {
+   "file": "eo101-infrared-24788a29e1.mp3",
+   "dur": 7.31
+  },
+  "Many detectors are cooled to very low temperatures, so the seeker’s own heat does not swamp the picture.": {
+   "file": "eo101-infrared-f630d21b7e.mp3",
+   "dur": 6.78
+  },
+  "Simpler uncooled detectors exist too: smaller and cheaper, but less sensitive.": {
+   "file": "eo101-infrared-aa0e823779.mp3",
+   "dur": 6.22
+  },
+  "Strength 1: it works by day and by night, with no light needed.": {
+   "file": "eo101-infrared-d23fdb7ef5.mp3",
+   "dur": 5.34
+  },
+  "Strength 2: it sees through haze and light smoke better than a visible camera.": {
+   "file": "eo101-infrared-4339ebbd54.mp3",
+   "dur": 5.64
+  },
+  "Strength 3: like the visible seeker, it is passive. It sends nothing out.": {
+   "file": "eo101-infrared-7218fdd84d.mp3",
+   "dur": 6.81
+  },
+  "Limit 1: longer waves mean less detail, and the detectors have fewer pixels.": {
+   "file": "eo101-infrared-8f6608aa79.mp3",
+   "dur": 6.0
+  },
+  "Limit 2: at dawn and dusk, objects and their background can reach the same temperature.": {
+   "file": "eo101-infrared-e31ee62dfb.mp3",
+   "dur": 6.11
+  },
+  "The contrast fades. This is called thermal crossover.": {
+   "file": "eo101-infrared-ad7848e2e2.mp3",
+   "dur": 4.96
+  },
+  "Limit 3: rain, fog and very humid air absorb infrared and dull the picture.": {
+   "file": "eo101-infrared-59271ac3e6.mp3",
+   "dur": 6.2
+  },
+  "And cooled detectors add cost, size and start-up time.": {
+   "file": "eo101-infrared-f607cea5ce.mp3",
+   "dur": 4.48
+  },
+  "Visible seekers give the sharpest pictures by day. Infrared seekers see heat, day or night.": {
+   "file": "eo101-infrared-6351abdef4.mp3",
+   "dur": 7.38
+  },
+  "Many surveillance cameras carry both, to get the best of each.": {
+   "file": "eo101-infrared-f14589e2aa.mp3",
+   "dur": 4.83
+  }
+ }
+}

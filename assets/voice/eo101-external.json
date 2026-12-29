@@ -1,0 +1,101 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 7 looks at conditions outside the seeker that change how well it sees.": {
+   "file": "eo101-external-9a48934aa7.mp3",
+   "dur": 5.48
+  },
+  "The seeker can work perfectly, and its picture can still suffer.": {
+   "file": "eo101-external-59d4a5c25e.mp3",
+   "dur": 4.31
+  },
+  "Visible cameras depend on light. Bright, even daylight gives the clearest picture.": {
+   "file": "eo101-external-efe5e4267d.mp3",
+   "dur": 6.4
+  },
+  "When the sun is low, the light is weaker and redder, and colours look different.": {
+   "file": "eo101-external-711807e0f0.mp3",
+   "dur": 5.54
+  },
+  "Sunlight glinting off the water can dazzle the camera and wash out part of the picture.": {
+   "file": "eo101-external-f9a3f05cda.mp3",
+   "dur": 5.68
+  },
+  "Looking toward the sun is hardest. Looking with the sun behind is easiest.": {
+   "file": "eo101-external-6d0845e530.mp3",
+   "dur": 5.86
+  },
+  "At night, a visible camera needs moonlight or street lights, while infrared keeps working.": {
+   "file": "eo101-external-8a11f20622.mp3",
+   "dur": 6.44
+  },
+  "Air is never perfectly clear. Tiny droplets and dust scatter light, adding a veil of haze.": {
+   "file": "eo101-external-313017a831.mp3",
+   "dur": 7.16
+  },
+  "Haze lowers contrast, so distant objects fade into the background.": {
+   "file": "eo101-external-ade532e2df.mp3",
+   "dur": 5.27
+  },
+  "The farther away an object is, the more air its light must pass through.": {
+   "file": "eo101-external-3455eff983.mp3",
+   "dur": 5.04
+  },
+  "Fog and low cloud can hide the view completely.": {
+   "file": "eo101-external-b8596fca4e.mp3",
+   "dur": 3.41
+  },
+  "Rain scatters and absorbs light too, and drops on the dome blur the picture.": {
+   "file": "eo101-external-ca13cf0db3.mp3",
+   "dur": 5.51
+  },
+  "Infrared copes better with light haze, but thick fog and heavy rain affect both.": {
+   "file": "eo101-external-96b912fa18.mp3",
+   "dur": 6.12
+  },
+  "Over warm ground or sea, pockets of air at different temperatures bend light unevenly.": {
+   "file": "eo101-external-17cf077520.mp3",
+   "dur": 6.0
+  },
+  "This heat shimmer makes distant objects wobble and blur, even through a perfect lens.": {
+   "file": "eo101-external-688c184f95.mp3",
+   "dur": 6.19
+  },
+  "It is worst low over hot surfaces, and when looking a long way.": {
+   "file": "eo101-external-5df7851630.mp3",
+   "dur": 4.38
+  },
+  "A narrow view magnifies the shimmer, along with everything else.": {
+   "file": "eo101-external-4227d5ca6c.mp3",
+   "dur": 4.92
+  },
+  "The background matters too. On a calm sea, a boat stands out clearly.": {
+   "file": "eo101-external-b7e0f0aa51.mp3",
+   "dur": 6.16
+  },
+  "Rough water adds whitecaps and bright patches, and a small boat can hide among them.": {
+   "file": "eo101-external-11ac16124d.mp3",
+   "dur": 5.92
+  },
+  "Near the shore, buildings, rocks and waves make an even busier scene.": {
+   "file": "eo101-external-3fac6b293d.mp3",
+   "dur": 5.27
+  },
+  "This clutter makes objects harder to pick out, for a person or for a computer.": {
+   "file": "eo101-external-e78a2d3e4f.mp3",
+   "dur": 5.4
+  },
+  "So the same seeker can perform very differently from one day to the next.": {
+   "file": "eo101-external-735e72f6d3.mp3",
+   "dur": 5.21
+  },
+  "Operators plan around this, choosing the time, the viewing angle and the sensor.": {
+   "file": "eo101-external-f9d14633fc.mp3",
+   "dur": 6.07
+  },
+  "Carrying both visible and infrared helps when conditions are hard for one of them.": {
+   "file": "eo101-external-80f4b9a69c.mp3",
+   "dur": 5.37
+  }
+ }
+}

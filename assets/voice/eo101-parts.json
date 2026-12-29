@@ -1,0 +1,81 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Back in the workshop. Let’s open up the seeker.": {
+   "file": "eo101-parts-fd5f512fae.mp3",
+   "dur": 4.29
+  },
+  "We’ll take it apart, from front to back.": {
+   "file": "eo101-parts-9170622813.mp3",
+   "dur": 2.96
+  },
+  "The dome is the seeker’s window. It keeps out air, rain and dust.": {
+   "file": "eo101-parts-84bc1c5806.mp3",
+   "dur": 5.96
+  },
+  "It must be clear to the light the camera uses.": {
+   "file": "eo101-parts-81b7a3d3e4.mp3",
+   "dur": 3.38
+  },
+  "Infrared domes are made of special crystals, not ordinary glass.": {
+   "file": "eo101-parts-787bf1b4fb.mp3",
+   "dur": 5.07
+  },
+  "Behind it sits the gimbal: a small pan-and-tilt platform.": {
+   "file": "eo101-parts-c93ce371bb.mp3",
+   "dur": 4.39
+  },
+  "Its motors point the camera without turning the whole missile.": {
+   "file": "eo101-parts-377929ed1d.mp3",
+   "dur": 3.99
+  },
+  "Gyros sense every shake, so the gimbal can hold the picture steady.": {
+   "file": "eo101-parts-092d9e3183.mp3",
+   "dur": 4.86
+  },
+  "The optics collect incoming light and focus it to a sharp point.": {
+   "file": "eo101-parts-6cfcfd3af0.mp3",
+   "dur": 4.54
+  },
+  "A wide view helps to scan a large area.": {
+   "file": "eo101-parts-5449a9face.mp3",
+   "dur": 3.55
+  },
+  "A narrow view shows fine detail, like zooming in.": {
+   "file": "eo101-parts-c207b28a8d.mp3",
+   "dur": 3.97
+  },
+  "The detector is a grid of tiny pixels. Each one measures light.": {
+   "file": "eo101-parts-181840e187.mp3",
+   "dur": 5.5
+  },
+  "Together, the pixels turn the focused light into an electrical picture.": {
+   "file": "eo101-parts-f3a5bdd24c.mp3",
+   "dur": 5.13
+  },
+  "Infrared detectors are kept very cold by a tiny cooler.": {
+   "file": "eo101-parts-bd1e32c1dc.mp3",
+   "dur": 4.32
+  },
+  "Otherwise their own warmth would blur the heat picture.": {
+   "file": "eo101-parts-a5222be35b.mp3",
+   "dur": 3.73
+  },
+  "The electronics read every pixel many times a second.": {
+   "file": "eo101-parts-7b3ce915cc.mp3",
+   "dur": 4.2
+  },
+  "They clean up noise and contrast, then send out clear video.": {
+   "file": "eo101-parts-0729d7bfeb.mp3",
+   "dur": 4.62
+  },
+  "Dome, gimbal, optics, detector, cooler and electronics.": {
+   "file": "eo101-parts-96f153d6ea.mp3",
+   "dur": 5.29
+  },
+  "Together, they make one EO seeker.": {
+   "file": "eo101-parts-2b91ef2653.mp3",
+   "dur": 3.13
+  }
+ }
+}

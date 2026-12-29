@@ -1,0 +1,77 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "How does an EO seeker turn light into a picture?": {
+   "file": "eo101-fundamentals-c07ce34b6f.mp3",
+   "dur": 3.56
+  },
+  "Let’s go inside the seeker and follow the light.": {
+   "file": "eo101-fundamentals-7247b1c6cc.mp3",
+   "dur": 3.53
+  },
+  "Light is energy. It travels as waves, at about 300,000 km every second.": {
+   "file": "eo101-fundamentals-7a4cd3ec68.mp3",
+   "dur": 7.7
+  },
+  "The light we see is only a thin slice of a much wider spectrum.": {
+   "file": "eo101-fundamentals-d00bf43e82.mp3",
+   "dur": 4.21
+  },
+  "Just past red is infrared: waves too long for our eyes, but a seeker can sense them.": {
+   "file": "eo101-fundamentals-16dd1a4449.mp3",
+   "dur": 6.49
+  },
+  "By day, sunlight bounces off objects, and some of it travels to the seeker.": {
+   "file": "eo101-fundamentals-af98420cea.mp3",
+   "dur": 5.94
+  },
+  "Infrared also comes from the objects themselves: anything warm gives off heat energy.": {
+   "file": "eo101-fundamentals-d7f07d9ab0.mp3",
+   "dur": 6.27
+  },
+  "The lens bends the light, so each point in the scene lands on one point of the detector.": {
+   "file": "eo101-fundamentals-84e665dd30.mp3",
+   "dur": 5.95
+  },
+  "Light from the top of the lighthouse lands at the bottom, and the base lands at the top.": {
+   "file": "eo101-fundamentals-5ffb50661a.mp3",
+   "dur": 5.29
+  },
+  "So the image is upside down. The electronics simply flip it back.": {
+   "file": "eo101-fundamentals-aa8905c3ea.mp3",
+   "dur": 5.75
+  },
+  "Each pixel is a tiny light sensor. Think of it as a bucket.": {
+   "file": "eo101-fundamentals-5217c1298b.mp3",
+   "dur": 5.52
+  },
+  "Light hitting the pixel frees electrons, and they collect in the bucket.": {
+   "file": "eo101-fundamentals-adb81efa2e.mp3",
+   "dur": 4.5
+  },
+  "More light means more electrons: bright pixels fill fast, dark pixels slowly.": {
+   "file": "eo101-fundamentals-633e5317c4.mp3",
+   "dur": 6.15
+  },
+  "Many times a second, every bucket is measured and emptied.": {
+   "file": "eo101-fundamentals-a112d479c7.mp3",
+   "dur": 4.72
+  },
+  "Each measurement becomes a number: 0 for dark, up to 255 for bright.": {
+   "file": "eo101-fundamentals-93d1a36e46.mp3",
+   "dur": 6.44
+  },
+  "Put the numbers back in their grid, and you have a picture.": {
+   "file": "eo101-fundamentals-d0a11b1c4d.mp3",
+   "dur": 3.57
+  },
+  "Light, lens, pixels, charge, numbers: that’s how the picture is made.": {
+   "file": "eo101-fundamentals-ea037fe54f.mp3",
+   "dur": 5.76
+  },
+  "Repeat it many times a second, and the pictures become live video.": {
+   "file": "eo101-fundamentals-6c3fc60282.mp3",
+   "dur": 4.65
+  }
+ }
+}
