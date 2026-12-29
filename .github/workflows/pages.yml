@@ -1,0 +1,47 @@
+# Builds the dashboard with build_site.py and publishes it on GitHub Pages:
+# after every upload to main, and every day just after 6am Singapore time (22:07 UTC) with fresh news.
+name: Publish dashboard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # saves the news history to the "data" branch
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: python build_site.py --out "$RUNNER_TEMP/site" --base "$BASE_PATH" --update
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deploy
+        uses: actions/deploy-pages@v5
