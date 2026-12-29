@@ -1,0 +1,101 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 5 is about engines that can work at hypersonic speed.": {
+   "file": "hyp103-engines-fc685f77ee.mp3",
+   "dur": 4.5
+  },
+  "Most engines breathe air: they take in oxygen from the air to burn their fuel.": {
+   "file": "hyp103-engines-c588250b27.mp3",
+   "dur": 5.58
+  },
+  "Most aircraft use a jet engine with spinning fans, called compressors.": {
+   "file": "hyp103-engines-1071e68bf7.mp3",
+   "dur": 5.41
+  },
+  "The compressor squeezes the air, fuel burns in it, and the hot gas rushes out of the back.": {
+   "file": "hyp103-engines-35407d804a.mp3",
+   "dur": 6.55
+  },
+  "On the way out, the gas spins a turbine, which drives the compressor.": {
+   "file": "hyp103-engines-54c062e974.mp3",
+   "dur": 5.25
+  },
+  "Above about Mach 3, the incoming air is already so hot that the spinning parts cannot cope.": {
+   "file": "hyp103-engines-26a5978527.mp3",
+   "dur": 5.93
+  },
+  "A rocket works at any speed, even in space, because it carries its own oxygen.": {
+   "file": "hyp103-engines-1363bf3ebb.mp3",
+   "dur": 6.5
+  },
+  "But most of what it carries is that oxygen, which makes it heavy for long flights in the atmosphere.": {
+   "file": "hyp103-engines-31691baa14.mp3",
+   "dur": 6.06
+  },
+  "A ramjet has no moving parts at all. Its own speed rams the air in.": {
+   "file": "hyp103-engines-3e99497ba4.mp3",
+   "dur": 6.47
+  },
+  "The intake slows the air below the speed of sound, which squeezes and heats it.": {
+   "file": "hyp103-engines-d3f0486bb6.mp3",
+   "dur": 5.57
+  },
+  "Fuel burns in the slow, squeezed air, and a nozzle speeds the hot gas out of the back.": {
+   "file": "hyp103-engines-aa67a6962f.mp3",
+   "dur": 6.65
+  },
+  "A ramjet cannot start from a standstill. It works best from about Mach 2 to Mach 5.": {
+   "file": "hyp103-engines-1e581eab53.mp3",
+   "dur": 6.73
+  },
+  "Faster than that, slowing the air down heats it so much that burning fuel adds little extra push.": {
+   "file": "hyp103-engines-aede69a93c.mp3",
+   "dur": 6.64
+  },
+  "The answer is the scramjet, short for supersonic combustion ramjet.": {
+   "file": "hyp103-engines-e8d241708b.mp3",
+   "dur": 5.01
+  },
+  "It slows the air only a little, so the air stays faster than sound all the way through.": {
+   "file": "hyp103-engines-f177c0fdd6.mp3",
+   "dur": 5.36
+  },
+  "That leaves very little time. The fuel must mix and burn in about a thousandth of a second.": {
+   "file": "hyp103-engines-d7aac80d64.mp3",
+   "dur": 6.81
+  },
+  "Engineers compare it to lighting a match in a hurricane, and keeping it lit.": {
+   "file": "hyp103-engines-30a4a607b4.mp3",
+   "dur": 5.1
+  },
+  "Hydrogen is often used as the fuel, because it burns very quickly.": {
+   "file": "hyp103-engines-48f2a2192e.mp3",
+   "dur": 5.26
+  },
+  "In 2004, the small NASA X-43A research aircraft flew on scramjet power at almost Mach 10.": {
+   "file": "hyp103-engines-c163135579.mp3",
+   "dur": 8.37
+  },
+  "Each type of engine works best in its own range of speeds.": {
+   "file": "hyp103-engines-a70dcb983f.mp3",
+   "dur": 4.68
+  },
+  "So a future vehicle might combine several engines, switching from one to the next as it speeds up.": {
+   "file": "hyp103-engines-28998a2a3f.mp3",
+   "dur": 6.45
+  },
+  "Engineers call these combined cycle engines.": {
+   "file": "hyp103-engines-83e40428de.mp3",
+   "dur": 3.77
+  },
+  "Topic 6 looks at how a vehicle flies in this hot, thin air.": {
+   "file": "hyp103-engines-f60afdc76d.mp3",
+   "dur": 4.47
+  },
+  "Below the video, try the engine chooser, and see which engines can work at each speed.": {
+   "file": "hyp103-engines-7a02ee3d73.mp3",
+   "dur": 6.19
+  }
+ }
+}

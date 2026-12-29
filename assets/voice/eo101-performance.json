@@ -1,0 +1,105 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 6 looks at the seeker’s own characteristics, and how they shape what it can see.": {
+   "file": "eo101-performance-30ba89b5ed.mp3",
+   "dur": 5.78
+  },
+  "These are internal factors: field of view, resolution, frame rate, and a few others.": {
+   "file": "eo101-performance-445bd34d54.mp3",
+   "dur": 6.93
+  },
+  "Field of view is how wide an area the seeker sees at once, measured as an angle.": {
+   "file": "eo101-performance-6c3ddc8070.mp3",
+   "dur": 5.79
+  },
+  "A wide field of view covers a large area, so it is good for searching.": {
+   "file": "eo101-performance-166e15fbb4.mp3",
+   "dur": 4.94
+  },
+  "But each object fills only a small part of the picture, so detail is low.": {
+   "file": "eo101-performance-5f10c752e7.mp3",
+   "dur": 5.27
+  },
+  "A narrow field of view sees a small area, but objects look much larger.": {
+   "file": "eo101-performance-c050b7be01.mp3",
+   "dur": 5.06
+  },
+  "The catch: with a narrow view, it is easy to miss what happens outside it.": {
+   "file": "eo101-performance-0570c8c574.mp3",
+   "dur": 5.79
+  },
+  "Many seekers can zoom or switch between the two: wide to search, narrow to look closely.": {
+   "file": "eo101-performance-fe67bf67b1.mp3",
+   "dur": 6.0
+  },
+  "Resolution is how many pixels make up the picture.": {
+   "file": "eo101-performance-b7821221d1.mp3",
+   "dur": 3.88
+  },
+  "With only a few pixels on an object, you can just detect that something is there.": {
+   "file": "eo101-performance-b6ce48b607.mp3",
+   "dur": 5.42
+  },
+  "With more pixels, you can recognise what kind of object it is: here, a boat.": {
+   "file": "eo101-performance-f8f6247353.mp3",
+   "dur": 6.07
+  },
+  "With many pixels, you can pick out details, such as its colour, cabin and mast.": {
+   "file": "eo101-performance-fa7cdc8358.mp3",
+   "dur": 6.23
+  },
+  "Distance matters too: the farther away an object is, the fewer pixels land on it.": {
+   "file": "eo101-performance-808ebdafcd.mp3",
+   "dur": 6.29
+  },
+  "More pixels give more detail, but also more data to store, process and send.": {
+   "file": "eo101-performance-f46d6ca8a4.mp3",
+   "dur": 6.16
+  },
+  "Frame rate is how many pictures the seeker takes each second.": {
+   "file": "eo101-performance-7251ef3350.mp3",
+   "dur": 4.46
+  },
+  "At a high frame rate, a fast boat moves smoothly across the picture.": {
+   "file": "eo101-performance-c343df2350.mp3",
+   "dur": 4.69
+  },
+  "At a low frame rate, it jumps from place to place, and quick movements can be missed.": {
+   "file": "eo101-performance-b2a97b2744.mp3",
+   "dur": 5.58
+  },
+  "Higher frame rates make motion easier to follow, but again mean more data.": {
+   "file": "eo101-performance-d34b8ebc1d.mp3",
+   "dur": 5.44
+  },
+  "Sensitivity is how well the detector picks up faint light or heat.": {
+   "file": "eo101-performance-2b614f2d37.mp3",
+   "dur": 4.6
+  },
+  "In dim light, a less sensitive detector gives a dark, grainy picture.": {
+   "file": "eo101-performance-56d5970876.mp3",
+   "dur": 5.36
+  },
+  "Stability matters too. A narrow view magnifies every small shake.": {
+   "file": "eo101-performance-0131c6093a.mp3",
+   "dur": 5.8
+  },
+  "The gimbal and its stabilisation hold the picture steady.": {
+   "file": "eo101-performance-fce050a964.mp3",
+   "dur": 4.05
+  },
+  "No single setting is best. Each choice trades one thing against another.": {
+   "file": "eo101-performance-0b32ee50b6.mp3",
+   "dur": 6.44
+  },
+  "Designers balance them against size, weight, power and cost.": {
+   "file": "eo101-performance-941fcca66f.mp3",
+   "dur": 5.11
+  },
+  "The right mix depends on the job. Try it yourself in the simulator below.": {
+   "file": "eo101-performance-bd487a2aac.mp3",
+   "dur": 6.04
+  }
+ }
+}

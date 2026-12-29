@@ -1,0 +1,57 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "This is our generic missile. Let’s look at its nose.": {
+   "file": "eo101-what-1555932dcb.mp3",
+   "dur": 4.65
+  },
+  "EO stands for electro-optical: it works with light.": {
+   "file": "eo101-what-6dd7282b1f.mp3",
+   "dur": 4.13
+  },
+  "An EO seeker is a camera system behind this glass dome.": {
+   "file": "eo101-what-657c51e200.mp3",
+   "dur": 4.23
+  },
+  "It turns light from the scene into a live picture.": {
+   "file": "eo101-what-3144267e69.mp3",
+   "dur": 3.51
+  },
+  "Why use light? Because light carries lots of detail.": {
+   "file": "eo101-what-9acddb196c.mp3",
+   "dur": 4.77
+  },
+  "Shapes, edges and textures make things easy to recognise.": {
+   "file": "eo101-what-c42dbade13.mp3",
+   "dur": 4.81
+  },
+  "It’s passive: it only receives light and sends nothing out.": {
+   "file": "eo101-what-63f751e9d6.mp3",
+   "dur": 4.39
+  },
+  "Visible cameras work by day. Infrared cameras see heat, even at night.": {
+   "file": "eo101-what-e336fdd547.mp3",
+   "dur": 6.33
+  },
+  "Where is it? Right at the front, so nothing blocks the view.": {
+   "file": "eo101-what-8fd383b937.mp3",
+   "dur": 5.09
+  },
+  "The clear dome protects the optics and lets the light in.": {
+   "file": "eo101-what-8765d08cf2.mp3",
+   "dur": 3.96
+  },
+  "A lens on a gimbal can turn to look around.": {
+   "file": "eo101-what-9f4d0eb0f5.mp3",
+   "dur": 3.17
+  },
+  "A detector turns light into signals, and electronics make the picture.": {
+   "file": "eo101-what-22a0348b02.mp3",
+   "dur": 4.92
+  },
+  "Dome, lens, detector, electronics: that’s an EO seeker.": {
+   "file": "eo101-what-c7e9cc83fa.mp3",
+   "dur": 5.34
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "voice": "en_US-joe-medium",
+ "lines": {
+  "Topic 4 looks at one class of EO seeker: visible-light imaging.": {
+   "file": "eo101-visible-a9487e4f14.mp3",
+   "dur": 5.32
+  },
+  "Think of it as a camera that sees the same light our eyes do.": {
+   "file": "eo101-visible-110d733b98.mp3",
+   "dur": 4.16
+  },
+  "Visible light runs from violet, at about 400 nanometres, to red, at about 700.": {
+   "file": "eo101-visible-6d0e0e2963.mp3",
+   "dur": 6.98
+  },
+  "It is a thin band, sitting between ultraviolet and infrared.": {
+   "file": "eo101-visible-944dfe4247.mp3",
+   "dur": 4.58
+  },
+  "The seeker gives off no light. It collects sunlight reflected off the scene, so it is passive.": {
+   "file": "eo101-visible-a9a71e4234.mp3",
+   "dur": 7.34
+  },
+  "A pixel only measures how much light lands on it, not what colour it is.": {
+   "file": "eo101-visible-bdac511538.mp3",
+   "dur": 5.18
+  },
+  "So tiny red, green and blue filters sit on top of the pixels, in a repeating pattern.": {
+   "file": "eo101-visible-3ffbb5b5b9.mp3",
+   "dur": 6.36
+  },
+  "Each pixel records one colour. Green appears twice as often, as our eyes are most sensitive to it.": {
+   "file": "eo101-visible-897a108fa8.mp3",
+   "dur": 7.8
+  },
+  "The camera blends neighbouring pixels to work out the full colour of every point.": {
+   "file": "eo101-visible-354f5b8ede.mp3",
+   "dur": 5.58
+  },
+  "Some seekers skip the filters and see in black and white, which catches more light.": {
+   "file": "eo101-visible-61bfee4355.mp3",
+   "dur": 5.62
+  },
+  "Strength 1: visible light has short waves, so even a small lens can show fine detail.": {
+   "file": "eo101-visible-92c8697a34.mp3",
+   "dur": 6.72
+  },
+  "Zooming in, a single boat can be picked out clearly.": {
+   "file": "eo101-visible-c6c9b144d3.mp3",
+   "dur": 3.88
+  },
+  "Strength 2: the picture looks like what people see, so it is easy to understand.": {
+   "file": "eo101-visible-7ecde5fd36.mp3",
+   "dur": 6.04
+  },
+  "Strength 3: the camera chip is small and well proven, like the ones in phones.": {
+   "file": "eo101-visible-bb276ebc7b.mp3",
+   "dur": 6.44
+  },
+  "But it has limits. First, it needs light.": {
+   "file": "eo101-visible-748216baa4.mp3",
+   "dur": 4.41
+  },
+  "As the Sun sets, the picture fades. At night, only lit windows remain.": {
+   "file": "eo101-visible-a0c49bbfc5.mp3",
+   "dur": 6.39
+  },
+  "Second, haze, fog and cloud scatter visible light.": {
+   "file": "eo101-visible-aaa0e80f5e.mp3",
+   "dur": 4.26
+  },
+  "The picture washes out, and distant details disappear.": {
+   "file": "eo101-visible-ef80afb754.mp3",
+   "dur": 4.28
+  },
+  "Third, looking toward a low Sun can dazzle the camera with glare.": {
+   "file": "eo101-visible-c1fbe315c1.mp3",
+   "dur": 4.79
+  },
+  "Bright light floods the pixels, and the scene is lost in the glow.": {
+   "file": "eo101-visible-1a74515d09.mp3",
+   "dur": 4.45
+  },
+  "Visible-light seekers give sharp, natural pictures, best by day and in clear weather.": {
+   "file": "eo101-visible-4e663940ac.mp3",
+   "dur": 6.42
+  },
+  "When light or weather is poor, other bands such as infrared can help.": {
+   "file": "eo101-visible-6a8fd21972.mp3",
+   "dur": 4.78
+  }
+ }
+}
